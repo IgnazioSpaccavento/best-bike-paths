@@ -1,0 +1,35 @@
+# Best Bike Paths (BBP) - RASD Document
+
+## Project Description
+
+This repository contains the **Requirement Analysis and Specification Document (RASD)** for the **Best Bike Paths (BBP)** project, developed by Ignazio Spaccavento, Nicola Attanasio, and Christian Miele.
+
+This project was developed for the **Software Engineering 2** course of the academic year **2025/2026** at **Politecnico di Milano**.
+
+Best Bike Paths is a mobile application designed to help cyclists find, record, and share optimal bike paths. The system allows users to:
+
+- **Record trips** in manual or automatic mode
+- **Search for paths** between two points of interest
+- **View personal statistics** and path practicability metrics
+- **Share anonymous feedback** on path quality (potholes, traffic, crowding)
+- **Browse published paths** from the community, sorted by rating and proximity
+
+The RASD document includes:
+- Analysis of functional and non-functional requirements
+- Overall system description (use case scenarios, UML diagrams, state diagrams)
+- Detailed specific requirements
+- Formal analysis using Alloy
+- Effort estimation
+
+## Repository Structure
+
+- `DeliveryFolder/`: contains the final version of the RASD document in PDF format
+
+---
+
+## Collaborative Development
+
+The drafting and organization of this document, including the integration of individual contributions from all group members, were managed through **Google Docs**. This allowed for real-time collaboration and version control during the writing process.
+
+The complete development history and individual contributions can be accessed at the following link:  
+https://docs.google.com/document/d/13sdEUwCi1BoXoaBNWdQBN2fgBMddzHrRFDJdVe1y1N4/edit?usp=sharing
