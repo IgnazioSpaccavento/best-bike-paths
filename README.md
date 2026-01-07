@@ -40,10 +40,13 @@ Regarding the design of the user interface, we utilized Artificial Intelligence 
 tool for the development of the frontend.
 Specifically, we employed Lovable [2] to streamline the UI generation process. The workflow was
 structured as follows:
+
 • Initial Input: We provided the software with our core scenarios, functional requirements, and a
 general vision of the desired visual style.
+
 • Iterative Refinement: Following the preliminary generations, we refined the interface through
 specific prompts to adjust technical details and polish the design.
+
 • Consistency: This process was crucial to ensure that the final result remained perfectly consistent
 with the specifications defined in our RASD (Requirements Analysis and Specification Docu-
 ment).
