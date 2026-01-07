@@ -1,0 +1,932 @@
+\subsection{External Interface Requirements}
+
+\subsubsection{User Interfaces}
+We do not highlight specific requirements for the user interface layout. However, in the other parts of the RASD, we had to outline, at a conceptual level, the sections users go through in the platform to perform various actions. Therefore, in this document, we considered it most appropriate to specify the sections that the platform needs to display:
+
+\begin{itemize}
+    \item \textbf{Public section:}
+    \begin{itemize}
+        \item \textbf{Registration section:} where users can register on the platform.
+        \item \textbf{Login section:} where users can log in to the platform.
+        \item \textbf{Search section:} where users can search for the paths that best suit their needs.
+    \end{itemize}
+    \item \textbf{Private section (only for registered users):}
+    \begin{itemize}
+        \item \textbf{My Trip section:} where users can view their trips and start a new trip in manual mode.
+        \item \textbf{Profile section:} where users can view their statistics, modify personal information, and, if desired, delete their account.
+        \item \textbf{Register:} where users can register a trip in manual or automatic mode.
+    \end{itemize}
+\end{itemize}
+
+Attached are images illustrating our proposed design for the app.
+
+\begin{figure}[H]
+    \centering
+    % Prima immagine (sinistra)
+    \begin{minipage}[t]{0.4\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{./Images/UI/Register.png}
+        \caption{Register a Trip section \cite{lovable2024}}
+        \label{fig:register}
+    \end{minipage}
+    \hfill % Spazio flessibile tra le due
+    % Seconda immagine (destra)
+    \begin{minipage}[t]{0.4\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{./Images/UI/Search.png}
+        \caption{Search section \cite{lovable2024}} % Aggiungi la caption mancante qui
+        \label{fig:search}
+    \end{minipage}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    % Prima immagine (sinistra)
+    \begin{minipage}[t]{0.4\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{./Images/UI/MyTrips.png}
+        \caption{My Trip section \cite{lovable2024}}
+        \label{fig: myTrip}
+    \end{minipage}
+    \hfill % Spazio flessibile tra le due
+    % Seconda immagine (destra)
+    \begin{minipage}[t]{0.4\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{./Images/UI/Profile.png}
+        \caption{Search section \cite{lovable2024}} % Aggiungi la caption mancante qui
+        \label{fig:profile}
+    \end{minipage}
+\end{figure}
+
+
+\subsubsection{Hardware Interfaces}
+There are no specific hardware interfaces required, except for the phone used to access the platform. Every user needs a hardware device (such as a phone) with a network card to install to BBP.
+
+\subsubsection{Software Interfaces}
+To manage account confirmation after registration, the mail service must be used. All users are required to provide a valid email address during registration. Whenever a new user registers, the system will send a confirmation email to the provided address. To complete the registration and activate the account, the user must follow the instructions contained in the email.
+
+To do this, the system will send a request to the mail service, which will forward the confirmation email to the specific user.
+
+\subsubsection{Communication Interfaces}
+
+Users must have an active Internet connection to access the app and use any functionality, as all data is stored in a database and it would not be possible to perform queries to retrieve the data otherwise. Due to the confidentiality of the exchanged data, a secure communication channel is required, such as HTTPS or a VPN.
+
+\subsection{Functional Requirements}
+
+\subsubsection*{Sign up \& Login}
+\begin{description}[leftmargin=3.5em, labelwidth=3em, labelsep=0.5em, align=left]
+    \item[\textbf{R1}] The system must allow the user to register by entering the necessary information.
+    \item[\textbf{R2}] The system must allow the user to authenticate by entering email and password.
+    \item[\textbf{R3}] The system must allow login only to users who have an active account.
+\end{description}
+
+\subsubsection*{Manual Mode}
+\begin{description}[leftmargin=3.5em, labelwidth=3em, labelsep=0.5em, align=left]
+    \item[\textbf{R4}] The system must allow the authenticated user to access the ``Register a trip'' section.
+    \item[\textbf{R5}] The system must allow entering the traveled path and confirming it.
+    \item[\textbf{R6}] The system must allow the user to enter all form data (Travel time, travel date, rating, textual review, pothole level, traffic level, presence of people, review) in manual mode and confirm it.
+    \item[\textbf{R7}] The system must allow the user to publish the trip information.
+    \item[\textbf{R8}] The system must allow the user to view the newly registered trip in the ``My Trips'' section.
+\end{description}
+
+\subsubsection*{Automatic Mode}
+\begin{description}[leftmargin=3.5em, labelwidth=3em, labelsep=0.5em, align=left]
+    \item[\textbf{R9}] The system must allow the user to activate or deactivate the toggle dedicated to the automatic start of trips in the "Register your trip" section.
+    \item[\textbf{R10}] The system must allow pausing a trip in progress.
+    \item[\textbf{R11}] The system must allow resuming a trip previously paused.
+    \item[\textbf{R12}] The system must allow ending a trip in progress.
+    \item[\textbf{R13}] The system must allow the display of the form at the end of the ride in automatic mode.
+    \item[\textbf{R6}] \textit{(See Manual Mode)}
+    \item[\textbf{R14}] The system must allow the user to modify the pre-filled data within the form at the end of the ride in automatic mode.
+    \item[\textbf{R7}] \textit{(See Manual Mode)}
+    \item[\textbf{R8}] \textit{(See Manual Mode)}
+\end{description}
+
+\subsubsection*{Search for a path}
+\begin{description}[leftmargin=3.5em, labelwidth=3em, labelsep=0.5em, align=left]
+    \item[\textbf{R15}] The system must allow the user, whether registered or unregistered, to view the initial screen containing the search bar and the suggested paths.
+    \item[\textbf{R16}] The system must allow the user, whether registered or unregistered, to search for a path.
+    \item[\textbf{R17}] The system must allow the user, whether registered or unregistered, to view the searched paths.
+    \item[\textbf{R18}] The system must allow the user, whether registered or unregistered, to filter the searched paths based on their needs.
+\end{description}
+
+\subsubsection*{Visualize ``My Trip''}
+\begin{description}[leftmargin=3.5em, labelwidth=3em, labelsep=0.5em, align=left]
+    \item[\textbf{R19}] The system must allow the registered user to access the ``My Trips'' section.
+    \item[\textbf{R20}] The system must show the user in the ``My Trips'' section all trips performed by the user.
+    \item[\textbf{R21}] The system must allow the user to view the information of a trip by clicking on it.
+    \item[\textbf{R22}] The system must allow the user to make the information regarding a trip private at any time.
+    \item[\textbf{R23}] The system must allow the user to make the information regarding a trip public at any time.
+    \item[\textbf{R24}] The system must allow the user to delete a trip at any time.
+\end{description}
+
+\subsubsection*{Profile enhancement}
+\begin{description}[leftmargin=3.5em, labelwidth=3em, labelsep=0.5em, align=left]
+    \item[\textbf{R25}] The system must allow the user to access the “My Account” section.
+    \item[\textbf{R26}] The system must allow the user to view their personal information.
+    \item[\textbf{R27}] The system must allow the user to modify their personal information.
+\end{description}
+
+
+\subsubsection{Requirements Mapping}
+
+% --- GOAL 1 ---
+\paragraph{G1 – Automatic tracking of trips} 
+\textit{Users want to keep track of their cycling activities automatically during a ride.}
+
+\textbf{Requirements involved:}
+\begin{description}[leftmargin=3.5em, labelwidth=3em, labelsep=0.5em, align=left]
+    \item[\textbf{R9}] The system must allow the user to enable or disable the toggle dedicated to the automatic start of trips.
+    \item[\textbf{R10}] The system must allow to pause a trip in progress.
+    \item[\textbf{R11}] The system must allow to resume a previously paused trip.
+    \item[\textbf{R12}] The system must allow to terminate an ongoing trip.
+    \item[\textbf{R13}] The system must allow the display of the form at the end of the ride in automatic mode.
+    \item[\textbf{R14}] The system must allow the user to edit the pre-filled data in the form at the end of the ride in automatic mode.
+    \item[\textbf{R7}] The system must allow the user to publish trip information.
+    \item[\textbf{R8}] The system must allow the user to view the newly registered trip in the ‘My Trips’ section.
+    \item[\textbf{R1}] The system must allow the user to register by entering the necessary information.
+    \item[\textbf{R2}] The system must allow the user to authenticate by entering email and password.
+    \item[\textbf{R3}] The system must allow login only to users with an active account.
+\end{description}
+
+\textbf{Relevant Domain Assumptions:}
+\begin{description}[leftmargin=3.5em, labelwidth=3em, labelsep=0.5em, align=left]
+    \item[\textbf{D1}] Each user's mobile device is equipped with working GPS, accelerometer, and gyroscope.
+    \item[\textbf{D2}] Roads entered as bike paths are actually cyclable.
+    \item[\textbf{D3}] Users provide truthful information during manual data entry.
+    \item[\textbf{D4}] Users have a stable internet connection while using the application.
+    \item[\textbf{D5}] Meteorological data provided by the external service are reliable and updated.
+    \item[\textbf{D6}] Obstacles detected via accelerometer and gyroscope generate movement variations distinguishable from normal or random movements.
+    \item[\textbf{D7}] The maps used by the app are updated and correctly report roads and cycling paths.
+\end{description}
+
+\hr % Riga di separazione opzionale
+
+% --- GOAL 2 ---
+\paragraph{G2 – Register an activity after the ride (manual mode)}
+\textit{Users want to register a cycling activity after they have finished a ride.}
+
+\textbf{Requirements involved:}
+\begin{description}[leftmargin=3.5em, labelwidth=3em, labelsep=0.5em, align=left]
+    \item[\textbf{R4}] The system must allow the authenticated user to access the ``Register a trip'' section.
+    \item[\textbf{R5}] The system must allow to enter the path taken and confirm it after entry.
+    \item[\textbf{R6}] The system must allow the user to enter all form data (travel time, date, rating, text review, pothole level, traffic level, presence of people) in manual mode and confirm it.
+    \item[\textbf{R7}] (See G1)
+    \item[\textbf{R8}] (See G1)
+    \item[\textbf{R1}] (See G1)
+    \item[\textbf{R2}] (See G1)
+    \item[\textbf{R3}] (See G1)
+\end{description}
+
+\textbf{Relevant Domain Assumptions:}
+\begin{description}[leftmargin=3.5em, labelwidth=3em, labelsep=0.5em, align=left]
+
+    \item[\textbf{D3}] Users provide truthful information during manual data entry.
+    \item[\textbf{D4}] Users have a stable internet connection.
+    \item[\textbf{D5}] Reliable meteorological data.
+    \item[\textbf{D7}] Updated and correct maps.
+\end{description}
+
+% --- GOAL 3 ---
+\paragraph{G3 – Assistance in searching for new paths}
+\textit{Users want to be assisted in finding new cycling paths that best satisfy their needs.}
+
+\textbf{Requirements involved:}
+\begin{description}[leftmargin=3.5em, labelwidth=3em, labelsep=0.5em, align=left]
+    \item[\textbf{R15}] The system must allow both registered and unregistered users to view the home screen containing the search bar and suggested paths.
+    \item[\textbf{R16}] The system must allow both registered and unregistered users to search for a path.
+    \item[\textbf{R17}] The system must allow both registered and unregistered users to view suggested paths.
+    \item[\textbf{R18}] The system must allow both registered and unregistered users to filter suggested paths based on their needs.
+    \item[\textbf{R21}] The system must allow the user to view the information of a trip by clicking on it.
+\end{description}
+
+\textbf{Relevant Domain Assumptions:}
+\begin{description}[leftmargin=3.5em, labelwidth=3em, labelsep=0.5em, align=left]
+    \item[\textbf{D2}] Paths are cyclable. \item[\textbf{D4}] Stable internet connection. \item[\textbf{D5}] Reliable weather data. \item[\textbf{D7}] Updated maps.
+\end{description}
+
+% --- GOAL 4 ---
+\paragraph{G4 – Know practicability and conditions of paths}
+\textit{Users want to be aware of the practicability and conditions of the paths they know.}
+
+\textbf{Requirements involved:}
+\begin{description}[leftmargin=3.5em, labelwidth=3em, labelsep=0.5em, align=left]
+    \item[\textbf{R19}] The system must allow the registered user to access the ``My Trips'' section.
+    \item[\textbf{R20}] The system must show the user in the ``My Trips'' section all trips performed by the user.
+    \item[\textbf{R21}] The system must allow the user to view the information of a trip.
+    \item[\textbf{R22}] The system must allow the user to make the information regarding a trip private at any time.
+    \item[\textbf{R23}] The system must allow the user to make the information regarding a trip public at any time.
+    % Nota: Ho omesso i duplicati per brevità, puoi aggiungerli seguendo lo schema sopra
+\end{description}
+
+% --- GOAL 5 ---
+\paragraph{G5 – View the history of past activities}
+\textit{Users want to view the history of their past cycling activities.}
+
+\textbf{Requirements involved:}
+\begin{description}[leftmargin=3.5em, labelwidth=3em, labelsep=0.5em, align=left]
+    \item[\textbf{R19}] The system must allow the registered user to access the ``My Trips'' section.
+    \item[\textbf{R20}] The system must show the user in the ``My Trips'' section all trips performed by the user.
+    \item[\textbf{R21}] The system must allow the user to view the information of a trip.
+    \item[\textbf{R22}] The system must allow the user to make the information regarding a trip private at any time.
+    \item[\textbf{R23}] The system must allow the user to make the information regarding a trip public at any time.
+    \item[\textbf{R24}] The system must allow the user to delete a trip at any time.
+\end{description}
+
+\paragraph{G6 – View personal statistics}
+\textit{Users want to keep track of the personal statistics and progress over time}
+
+\textbf{Requirements involved:}
+\begin{description}[leftmargin=3.5em, labelwidth=3em, labelsep=0.5em, align=left]
+    \item[\textbf{R25}] The system must allow the user to access the “My Account” section.
+    \item[\textbf{R26}] The system must allow the user to view their personal information.
+    \item[\textbf{R27}] The system must allow the user to modify their personal information.
+\end{description}
+
+\textbf{Relevant Domain Assumptions:}
+\begin{description}[leftmargin=3.5em, labelwidth=3em, labelsep=0.5em, align=left]
+    \item[\textbf{D4}] Users have a stable internet connection while using the application.
+\end{description}
+
+
+
+
+
+
+
+\subsubsection{Use Cases Diagram}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{./Images/use_case_diagram.png}
+    \caption{Use Cases Diagram \cite{plantuml}}
+    \label{fig:use_case_diagram}
+\end{figure}
+
+\newpage
+\subsubsection{Use Cases}
+
+% Assicurati di avere questo nel preambolo:
+% \usepackage{xltabular}
+% \usepackage{enumitem}
+
+\subsubsection*{[UC1] User Registration}
+
+{
+\renewcommand{\arraystretch}{1.5} % Aumenta la leggibilità
+\begin{xltabular}{\textwidth}{|p{3.5cm}|X|}
+    \hline
+    \textbf{Name} & User Registration \\
+    \hline
+    \textbf{Actors} & Unregistered User, Email Service \\
+    \hline
+    \textbf{Entry condition} & The User has opened the BBP application and is on the ``Home'' page. \\
+    \hline
+    \textbf{Event Flow} & 
+    \begin{enumerate}[leftmargin=*, nosep, after=\strut]
+        \item The User selects the option to perform a new registration.
+        \item BBP displays the registration form.
+        \item The User fills in the identifying information (first name, last name, email, and password).
+        \item The User fills in the physical data required for profiling (height, weight, age, gender, and nationality).
+        \item The User submits the registration form.
+        \item BBP validates the data and sends a verification email to the provided address, notifying the User.
+        \item The User accesses their email inbox and selects the confirmation link received from BBP.
+        \item The link redirects the User to a web page confirming the successful registration.
+    \end{enumerate} \\
+    \hline
+    \textbf{Exit condition} & The User has successfully verified their identity and is registered in the system. \\
+    \hline
+    \textbf{Exception} & 
+    \begin{enumerate}[leftmargin=*, nosep, after=\strut]
+        \item The email address provided is already associated with an existing account; BBP shows an error message ``User already registered'' and returns to the form.
+        \item The data provided is invalid (e.g. missing fields or weak password); the System asks the User to correct the information.
+    \end{enumerate} \\
+    \hline
+\end{xltabular}
+}
+
+\clearpage
+\subsubsection*{[UC2] User Login}
+
+{
+\renewcommand{\arraystretch}{1.5} % Aumenta la leggibilità
+\begin{xltabular}{\textwidth}{|p{3.5cm}|X|}
+    \hline
+    \textbf{Name} & User Login \\
+    \hline
+    \textbf{Actors} & Registered User \\
+    \hline
+    \textbf{Entry condition} & The User has opened the BBP application and is on the ``Home'' page. \\
+    \hline
+    \textbf{Event Flow} & 
+    \begin{enumerate}[leftmargin=*, nosep, after=\strut]
+        \item The User selects the ``Sign in'' button on the right-upper side of the ``Home'' page.
+        \item BBP displays the authentication form requiring email and password.
+        \item The User enters their registered credentials (email and password).
+        \item The User submits the form.
+        \item BBP validates the credentials provided.
+        \item BBP redirects the User to the ``Home'' page.
+    \end{enumerate} \\
+    \hline
+    \textbf{Exit condition} & The User is successfully authenticated and visualizes the ``Home'' page. \\
+    \hline
+    \textbf{Exception} & 
+    \begin{enumerate}[leftmargin=*, nosep, after=\strut]
+        \item The credentials provided are incorrect (wrong email or password); BBP shows an error message ``Invalid credentials'' and asks the User to try again.
+        \item The User account has not been verified yet (email link not clicked); BBP denies access and reminds the User to verify their identity via email.
+    \end{enumerate} \\
+    \hline
+\end{xltabular}
+}
+
+\subsubsection*{[UC3] Search for a Path}
+
+{
+\renewcommand{\arraystretch}{1.5} % Aumenta la leggibilità
+\begin{xltabular}{\textwidth}{|p{3.5cm}|X|}
+    \hline
+    \textbf{Name} & Search for a Path \\
+    \hline
+    \textbf{Actors} & Registered or Unregistered User \\
+    \hline
+    \textbf{Entry condition} & The User is on the application's ``Home'' page. \\
+    \hline
+    \textbf{Event Flow} & 
+    \begin{enumerate}[leftmargin=*, nosep, after=\strut]
+        \item The User interacts with the search interface on the Home screen.
+        \item The User enters the starting point in the dedicated field, searching for an address or interacting with the map to place markers.
+        \item The User enters the destination in the dedicated field, searching for an address or interacting with the map to place markers.
+        \item The User initiates the search.
+        \item BBP processes the request to identify paths within a 500-meter radius of the selected geographical points.
+        \item The System displays a list of recommended paths matching the criteria.
+        \item (Optional) The User applies filters to refine the results based on their preferences.
+        \item If the user has applied filters, BBP updates the displayed list according to the applied filters.
+    \end{enumerate} \\
+    \hline
+    \textbf{Exit condition} & The User views a list of paths that match the search criteria and preferences. \\
+    \hline
+    \textbf{Exception} & 
+    \begin{enumerate}[leftmargin=*, nosep, after=\strut]
+        \item No paths are found within the specified radius; the System displays a message stating ``No paths found'' and invites the User to change the parameters.
+        \item The locations entered (start or destination) are invalid or not found; the System highlights the error and asks the User to re-enter the data.
+    \end{enumerate} \\
+    \hline
+\end{xltabular}
+}
+\subsubsection*{[UC4] Visualization of Searched Path}
+{
+\renewcommand{\arraystretch}{1.5} % Aumenta la leggibilità
+\begin{xltabular}{\textwidth}{|p{3.5cm}|X|}
+    \hline
+    \textbf{Name} & Visualization of Searched Path \\
+    \hline
+    \textbf{Actors} & Registered or Unregistered User \\
+    \hline
+    \textbf{Entry condition} & The User is viewing the list of search results after performing the search for a path. \\
+    \hline
+    \textbf{Event Flow} & 
+    \begin{enumerate}[leftmargin=*, nosep, after=\strut]
+        \item The User selects a specific path from the results list to view its details.
+        \item BBP opens the detail view for the selected path.
+        \item BBP displays the route of the roads involved on a geographic map.
+        \item BBP presents the key metrics related to practicability: overall Score, presence of potholes, presence of traffic, and estimated people density on the path.
+        \item The User scrolls to the community feedback section.
+        \item BBP displays the anonymous reviews left by other users.
+    \end{enumerate} \\
+    \hline
+    \textbf{Exit condition} & The User finishes viewing the details and returns to the previous page using the back button. \\
+    \hline
+    \textbf{Exception} & 
+    \begin{enumerate}[leftmargin=*, nosep, after=\strut]
+        \item The system fails to load the map or specific metrics; BBP displays an error message ``Unable to load details''.
+    \end{enumerate} \\
+    \hline
+\end{xltabular}
+}
+
+%vedere come è stato fatto qua per capire come cambiare quando la tabella si divide
+\clearpage
+\subsubsection*{[UC5] Manual Mode Trip Registration}
+{
+\renewcommand{\arraystretch}{1.5}
+\begin{xltabular}{\textwidth}{|p{3.5cm}|X|}
+    \hline
+    \textbf{Name} & Manual Mode Trip Registration \\
+    \hline
+    \textbf{Actors} & Registered User, External Weather Service \\
+    \hline
+    \textbf{Entry condition} & The User has accessed the ``Register your trip'' section of the application. \\
+    \hline
+    \textbf{Event Flow} & 
+    % PRIMA PARTE DELLA LISTA (riempie Pagina 23)
+    \begin{enumerate}[leftmargin=*, nosep, after=\strut, series=eventflow]
+        \item The User clicks the button ``Register a Trip''.
+        \item BBP activates the map interface, centering the view on the User's current geographical position.
+        \item The User searches for an address or interacts with the map to place markers defining the starting and arrival points.
+        \item BBP automatically adjusts the zoom level to frame the area of interest.
+        \item The User manually traces the route taken using the device's touch interface.
+        \item BBP processes the drawing and aligns it with the real road network.
+        \item The User verifies the correspondence with the actual route traveled.
+        \item The User inputs the trip data (travel time and date of travel).
+        \item The User confirms the operation to save the trip.
+    \end{enumerate} \\
+    % NESSUNA \hline QUI per dare continuità visiva
+    
+    % SECONDA PARTE DELLA LISTA (scorre a Pagina 24)
+    & 
+    \begin{enumerate}[leftmargin=*, nosep, before=\strut, resume=eventflow]
+        \item BBP adds to the data the weather conditions of the specified date of travel, provided by the External Weather Service, if available.
+        \item BBP presents the feedback form.
+        \item The User enters the path rating and a textual review.
+        \item The User selects the level of presence for potholes (None, Few, Medium, Many, Impracticable).
+        \item The User selects the level of presence for traffic (None, Little, Medium, Heavy, Impracticable).
+        \item The User selects the level of presence of people (None, Few, Medium, Many, Impracticable).
+        \item The User confirms the entered data and the trip is created and stored in the system.
+    \end{enumerate} \\
+    \hline
+    
+    \textbf{Exit condition} & The trip is successfully saved in the system with its associated feedback. \\
+    \hline
+    \textbf{Exception} & 
+    \begin{enumerate}[leftmargin=*, nosep, after=\strut]
+        \item BBP cannot align the drawn route to the road network (e.g., drawing is too unclear); the System asks the User to redraw the specific section.
+        \item The User cancels the operation before saving; the System discards the data and returns to the ``Register your trip'' section.
+    \end{enumerate} \\
+    \hline
+\end{xltabular}
+}
+
+\clearpage
+\subsubsection*{[UC6] Automatic Mode Trip Registration}
+
+{
+\renewcommand{\arraystretch}{1.5} % Aumenta la leggibilità
+\begin{xltabular}{\textwidth}{|p{3.5cm}|X|}
+    \hline
+    \textbf{Name} & Automatic Mode Trip Registration \\
+    \hline
+    \textbf{Actors} & Registered User, External Weather Service \\
+    \hline
+    \textbf{Entry condition} & The user is logged into BBP and wants to register a trip with the automatic mode. \\
+    \hline
+    \textbf{Event Flow} & 
+    \begin{enumerate}[leftmargin=1.2cm]
+        \item The User goes to the section “Register a trip”.
+        \item The User enables the automatic mode by activating the corresponding toggle.
+        \item The system detects that the user’s speed is compatible with a bike and automatically starts recording the trip.
+        \item The system shows a dynamic map with real time trip data.
+        \item During the trip, the system continuously tracks the path on the map and collects possible anomalies (e.g., potholes) based on sensor data.
+        \item[{[5.bis]}] At any time during the trip, the user may pause the automatic recording.
+        The system temporarily suspends the acquisition of sensor and GPS data. 
+        The user can then resume the recording, and the system continues tracking the same trip.
+        \item The user decides to end the trip and presses the “Stop” button.
+        \item The system stops data acquisition and queries an external meteorological service; if weather information is available, enriches the trip data with weather information.
+        \item The system shows a precompiled summary of the trip.
+        \item The user reviews the precompiled data, fills in any missing information in the form, optionally corrects or removes potholes and other information, and confirms the trip.
+        \item The system creates the trip and stores it in the user’s “My Trips” section.
+    \end{enumerate} \\
+    \hline
+    \textbf{Exit condition} & The trip is created and stored in the system. \\
+    \hline
+    \textbf{Exception} & 
+    \begin{enumerate}[leftmargin=*, nosep]
+        \item The user cancels the trip before confirming the data: the system discards the collected trip data and no trip is stored.
+        \item The GPS signal is unavailable for a prolonged period during automatic tracking.
+    \end{enumerate} \\
+    \hline
+\end{xltabular}
+}
+
+\clearpage
+\subsubsection*{[UC7] User’s Trip Visualization}
+{
+\renewcommand{\arraystretch}{1.5} % Aumenta la leggibilità
+\begin{xltabular}{\textwidth}{|p{3.5cm}|X|}
+    \hline
+    \textbf{Name} & User’s Trip Visualization \\
+    \hline
+    \textbf{Actors} & Registered User \\
+    \hline
+    \textbf{Entry condition} & The user is logged into BBP and wants to view the trips he previously recorded. \\
+    \hline
+    \textbf{Event Flow} & 
+    \begin{enumerate}[leftmargin=*, nosep]
+        \item The user goes to the section “MyTrips”.
+        \item The system retrieves and displays the list of trips performed by the user, sorted in chronological order.
+        \item The user selects a trip from the list.
+        \item The system shows all the recorded information about the selected trip, including trip statistics, calories burned, weather information (if available), the highlighted route on the map and the status of the path (public/private).
+    \end{enumerate} \\
+    \hline
+    \textbf{Exit condition} & The user visualizes all the information about the selected trip. \\
+    \hline
+    \textbf{Exception} & 
+    \begin{enumerate}[leftmargin=*, nosep]
+        \item The user enters “MyTrips”, but no trips have been recorded yet. The system notifies the user that the list is empty.
+    \end{enumerate} \\
+    \hline
+\end{xltabular}
+}
+
+\subsubsection*{[UC8] Path Publication after creation of a trip }
+
+{
+\renewcommand{\arraystretch}{1.5} % Aumenta la leggibilità
+\begin{xltabular}{\textwidth}{|p{3.5cm}|X|}
+    \hline
+    \textbf{Name} & Path Publication after creation of a trip \\
+    \hline
+    \textbf{Actors} & Registered User \\
+    \hline
+    \textbf{Entry condition} & The user has just completed the registration of a trip (either via Automatic Mode or Manual Mode), and the trip has been successfully stored in the system. \\
+    \hline
+    \textbf{Event Flow} & 
+    \begin{enumerate}[leftmargin=*, nosep]
+        \item After creating the trip, the system asks the user whether he wants to publish the path associated with the newly created trip.
+        \item The User confirms the publication of the path
+        \item The system  marks the trip that contains the information about the path as public
+        \item The system merge the trip’s path information into the community dataset, using criteria based on freshness, creating the corresponding path entry only if it does not already exist.
+        \item The system confirms the successful publication.
+    \end{enumerate} \\
+    \hline
+    \textbf{Exit condition} & The path information associated with the newly created trip has been published in the system and the trip status has been set to public. \\
+    \hline
+    \textbf{Exception} & 
+    \begin{enumerate}[leftmargin=*, nosep]
+        \item The user does not allow the publication of the path; the system marks the trip that contains the information about the path as private.
+    \end{enumerate} \\
+    \hline
+\end{xltabular}
+}
+
+\clearpage
+\subsubsection*{[UC9] Path publication from “MyTrips” }
+
+{
+\renewcommand{\arraystretch}{1.5} % Aumenta la leggibilità
+\begin{xltabular}{\textwidth}{|p{3.5cm}|X|}
+    \hline
+    \textbf{Name} & Path Publication from “MyTrips” \\
+    \hline
+    \textbf{Actors} & Registered User \\
+    \hline
+    \textbf{Entry condition} & The user is logged into BBP and has selected, from the “MyTrips” section, a trip whose path is currently private. \\
+    \hline
+    \textbf{Event Flow} & 
+    \begin{enumerate}[leftmargin=*, nosep]
+        \item The system displays the trip details, including the current private status of the path associated with the trip.
+        \item The system offers the option to make the path public.
+        \item The user selects the options to make the path public.
+        \item The system asks the user to confirm the action.
+        \item The user confirms the publication request. .
+        \item The system  marks the trip that contains the information about the path as public and incorporates the trip’s path information into the community path data, creating a new community path entry if none exists for that route.
+        \item The system notifies the user that the operation was successful.
+    \end{enumerate} \\
+    \hline
+    \textbf{Exit condition} & The path information associated with the newly created trip has been published in the system and the trip status has been changed to public. \\
+    \hline
+    \textbf{Exception} & 
+    \begin{enumerate}[leftmargin=*, nosep]
+        \item The user refuses the option to make the path information public; therefore, this information remains private.
+    \end{enumerate} \\
+    \hline
+\end{xltabular}
+}
+
+\subsubsection*{[UC10] Trip Deletion From "MyTrips"}
+
+{
+\renewcommand{\arraystretch}{1.5} % Aumenta la leggibilità
+\begin{xltabular}{\textwidth}{|p{3.5cm}|X|}
+    \hline
+    \textbf{Name} & Trip Deletion From MyTrips \\
+    \hline
+    \textbf{Actors} & Registered User \\
+    \hline
+    \textbf{Entry condition} & The user is logged into BBP and has selected a trip from the “MyTrips” section. \\
+    \hline
+    \textbf{Event Flow} & 
+    \begin{enumerate}[leftmargin=*, nosep]
+        \item The system shows the trip details and provides the option to delete it.
+        \item The user presses the delete button.
+        \item The system asks the user to confirm the deletion.
+        \item The user confirms.
+        \item The system removes the trip from the user’s stored trips.
+        \item If the trip’s path information had been published, the system also removes that contribution from the community path data. If no other information related to the same path exists in the system, the path itself is removed from the community dataset.
+        \item The system updates the interface, and the deleted trip is no longer visible in “MyTrips”.
+    \end{enumerate} \\
+    \hline
+    \textbf{Exit condition} & The selected trip has been permanently removed from the user’s stored trips, and any public path information contributed by that trip has been removed from the community data. \\
+    \hline
+    \textbf{Exception} & 
+    \begin{enumerate}[leftmargin=*, nosep]
+        \item The user does not confirm the deletion and the system aborts the operation and keeps the trip unchanged.
+    \end{enumerate} \\
+    \hline
+\end{xltabular}
+}
+
+\subsubsection*{[UC11] Path Privatization From “MyTrips”}
+
+{
+\renewcommand{\arraystretch}{1.5} % Aumenta la leggibilità
+\begin{xltabular}{\textwidth}{|p{3.5cm}|X|}
+    \hline
+    \textbf{Name} & Path Privatization From “MyTrips” \\
+    \hline
+    \textbf{Actors} & Registered User \\
+    \hline
+    \textbf{Entry condition} & The user is logged into BBP and has selected, from the “MyTrips” section, a trip whose path is currently public. \\
+    \hline
+    \textbf{Event Flow} & 
+    \begin{enumerate}[leftmargin=*, nosep]
+        \item The system displays the details of the selected trip, including the information that the associated path is currently public.
+        \item The system offers the option to make the path private.
+        \item The user selects the option to make the path private.
+        \item The system asks the user to confirm the action.
+        \item The user confirms the privatization request.
+        \item The system marks the trip that contains the information about the path as private and removes the trip’s path information from the publicly available community path information. If no other information remains for that path, the system removes the path from the community dataset.
+        \item The system notifies the user that the operation was successfully completed.
+    \end{enumerate} \\
+    \hline
+    \textbf{Exit condition} & The system has changed the trip status to private and excluded the path information from the public community path data. \\
+    \hline
+    \textbf{Exception} & 
+    \begin{enumerate}[leftmargin=*, nosep]
+        \item The user refuses the option to make the path information private; therefore, this information remains public.
+    \end{enumerate} \\
+    \hline
+\end{xltabular}
+}
+
+\clearpage
+\subsubsection*{[UC12] Personal Information Update}
+
+{
+\renewcommand{\arraystretch}{1.5} % Aumenta la leggibilità
+\begin{xltabular}{\textwidth}{|p{3.5cm}|X|}
+    \hline
+    \textbf{Name} & Personal Information Update \\
+    \hline
+    \textbf{Actors} & Registered User \\
+    \hline
+    \textbf{Entry condition} & The user is logged into BBP and has accessed the My Account section. \\
+    \hline
+    \textbf{Event Flow} & 
+    \begin{enumerate}[leftmargin=*, nosep]
+        \item The system displays the “My Account” page with the user’s current personal information and cycling statistics.
+        \item The user reviews the displayed personal information.
+        \item The user clicks the Edit personal information button.
+        \item The system shows an editable form with the current personal data pre-filled.
+        \item The user modifies one or more personal data fields and clicks Save.
+        \item The system validates the entered data.
+        \item If the data are valid, the system updates the user’s personal information and redisplays the My Account page with a confirmation message and the updated information and statistics.
+    \end{enumerate} \\
+    \hline
+    \textbf{Exit condition} & The user’s personal information has been successfully updated and stored in the system, and the “My Account” page shows the updated data and cycling statistics. \\
+    \hline
+    \textbf{Exception} & 
+    \begin{enumerate}[leftmargin=*, nosep]
+        \item Invalid or incomplete data (e.g. mandatory fields missing, incorrect format): the system displays an error message, highlights the incorrect fields and does not save the changes; the user remains on the edit form.
+    \end{enumerate} \\
+    \hline
+\end{xltabular}
+}
+\subsubsection*{[UC13] Visualization of personal statistics}
+
+{
+\renewcommand{\arraystretch}{1.5} % Aumenta la leggibilità
+\begin{xltabular}{\textwidth}{|p{3.5cm}|X|}
+    \hline
+    \textbf{Name} & Visualization of personal statistics \\
+    \hline
+    \textbf{Actors} & Registered User \\
+    \hline
+    \textbf{Entry condition} & The user is logged into BBP and has accessed the My Account section. \\
+    \hline
+    \textbf{Event Flow} & 
+    \begin{enumerate}[leftmargin=*, nosep]
+        \item The user navigates to the My Account section.
+        \item The system retrieves the user’s cycling activity data from the database.
+        \item The system displays the following personal statistics:
+        \item total number of cycling activities performed,
+        \item kilometres ridden per month since the installation of BBP,
+        \item average calories burned per cycling activity,
+        \item trip with the longest distance,
+        \item trip with the highest speed reached.
+    \end{enumerate} \\
+    \hline
+    \textbf{Exit condition} & The system correctly displays updated and complete personal statistics for the registered user. \\
+    \hline
+    \textbf{Exception} & \\
+    \hline
+\end{xltabular}
+}
+
+\subsubsection{Sequence Diagram}
+
+% --- [UC1] ---
+
+\setlength{\intextsep}{0pt}
+\begin{figure}[H]
+    \centering
+    % Titolo dentro la figura per tenerlo incollato all'immagine
+    \textbf{\large [UC1] User Registration} \vspace{0.5em} 
+
+    \includegraphics[width=1\linewidth, height=0.85\textheight, keepaspectratio]{./Images/sequence_diagram/UC1}
+    \caption{UC1\cite{plantuml}}
+\end{figure}
+
+% --- [UC2] ---
+\begin{figure}[H]
+    \centering
+    \textbf{\large [UC2] User Login} \vspace{0.5em}
+    \includegraphics[width=0.8\linewidth, height=0.85\textheight, keepaspectratio]{./Images/sequence_diagram/UC2}
+    \caption{UC2\cite{plantuml}}
+\end{figure}
+
+% --- [UC3] ---
+\begin{figure}[H]
+    \centering
+    \textbf{\large [UC3] Search for a Path} \vspace{0.5em}
+    \includegraphics[width=1\linewidth, height=0.85\textheight, keepaspectratio]{./Images/sequence_diagram/UC3}
+    \caption{UC3\cite{plantuml}}
+\end{figure}
+
+% --- [UC4] ---
+\begin{figure}[H]
+    \centering
+    \textbf{\large [UC4] Visualization of Searched Path} \vspace{0.5em}
+    \includegraphics[width=1\linewidth, height=0.85\textheight, keepaspectratio]{./Images/sequence_diagram/UC4}
+    \caption{UC4\cite{plantuml}}
+\end{figure}
+
+
+
+% --- [UC7] ---
+\begin{figure}[H]
+    \centering
+    \textbf{\large [UC7] User’s Trip Visualization} \vspace{0.5em}
+    \includegraphics[width=1\linewidth, height=0.85\textheight, keepaspectratio]{./Images/sequence_diagram/UC7}
+    \caption{UC7\cite{plantuml}}
+\end{figure}
+
+% --- [UC8] ---
+\begin{figure}[H]
+    \centering
+    \textbf{\large [UC8] Path Publication after creation of a trip} \vspace{0.5em}
+    \includegraphics[width=0.8\linewidth, height=0.85\textheight, keepaspectratio]{./Images/sequence_diagram/UC8}
+    \caption{UC8\cite{plantuml}}
+\end{figure}
+
+% --- [UC9] ---
+\begin{figure}[H]
+    \centering
+    \textbf{\large [UC9] Path publication from “MyTrips”} \vspace{0.5em}
+    \includegraphics[width=0.9\linewidth, height=0.85\textheight, keepaspectratio]{./Images/sequence_diagram/UC9}
+    \caption{UC9\cite{plantuml}}
+\end{figure}
+
+% --- [UC10] ---
+\begin{figure}[H]
+    \centering
+    \textbf{\large [UC10] Trip Deletion From "MyTrips"} \vspace{0.5em}
+    \includegraphics[width=1\linewidth, height=0.85\textheight, keepaspectratio]{./Images/sequence_diagram/UC10}
+    \caption{UC10\cite{plantuml}}
+\end{figure}
+
+% --- [UC11] ---
+\begin{figure}[H]
+    \centering
+    \textbf{\large [UC11] Path Privatization From “MyTrips”} \vspace{0.5em}
+    \includegraphics[width=1\linewidth, height=0.85\textheight, keepaspectratio]{./Images/sequence_diagram/UC11}
+    \caption{UC11\cite{plantuml}}
+\end{figure}
+
+% --- [UC12] ---
+\begin{figure}[H]
+    \centering
+    \textbf{\large [UC12] Personal Information Update} \vspace{0.5em}
+    \includegraphics[width=1\linewidth, height=0.85\textheight, keepaspectratio]{./Images/sequence_diagram/UC12}
+    \caption{UC12\cite{plantuml}}
+\end{figure}
+\vspace{2 em}
+% --- [UC13] ---
+\begin{figure}[H]
+    \centering
+    \textbf{\large [UC13] Visualization of personal statistics} \vspace{0.5em}
+    \includegraphics[width=0.8\linewidth, height=0.85\textheight, keepaspectratio]{./Images/sequence_diagram/UC13}
+    \caption{UC13\cite{plantuml}}
+\end{figure}
+
+\subsubsection{Activity diagrams}
+
+% --- [UC5] ---
+\begin{figure}[H]
+\vspace{1.5 em}
+    \centering
+    \textbf{\large [UC5] Manual Mode Trip Registration} 
+    \vspace{1.5em}
+    \includegraphics[width=1\linewidth, height=0.85\textheight, keepaspectratio]{./Images/activity_diagram/UC5}
+    \caption{UC5\cite{plantuml}}
+\end{figure}
+
+\newpage
+% --- [UC6] ---
+\begin{figure}[H]
+    \centering
+    \textbf{\large [UC6] Automatic Mode Trip Registration} \vspace{0.5em}
+    \includegraphics[width=1\linewidth, height=0.85\textheight, keepaspectratio]{./Images/activity_diagram/UC6}
+    \caption{UC6\cite{plantuml}}
+\end{figure}
+\newpage
+\subsection{Traceability Matrix}
+
+The following table provides the traceability mapping between Scenarios, Use Cases (UC), and Functional Requirements (R). This matrix ensures that every scenario is covered by the appropriate use cases and that all functional requirements are implemented within the system's logic.
+
+\begin{table}[h!]
+\vspace{+1.5 em}
+\centering
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|p{5.5cm}|l|l|}
+\hline
+\rowcolor[HTML]{EFEFEF} 
+\textbf{Scenario} & \textbf{Use Case} & \textbf{Requirements} \\ \hline
+User Registration and login & UC1, UC2 & R1, R2, R3 \\ \hline
+Searching for a Path & UC3 & R15, R16, R18 \\ \hline
+Visualization of a Searched Path & UC4 & R17 \\ \hline
+User Registers a Trip in Manual Mode & UC5 & R4, R5, R6, R7, R8 \\ \hline
+User Provides Feedback for the Trip (Manual) & UC5 & R6 \\ \hline
+User Starts a Trip in Automatic Mode & UC6 & R9 \\ \hline
+User Pauses/Resumes Automatic Mode & UC6 & R10, R11 \\ \hline
+User Ends the Trip & UC6 & R12 \\ \hline
+User Provides Feedback (Automatic) & UC6 & R6, R13, R14, R7, R8 \\ \hline
+User Views Their Trips & UC7 & R19, R20, R21 \\ \hline
+User Publishes a Trip from MyTrips & UC9 & R19, R20, R21, R23 \\ \hline
+User Deletes a Trip from MyTrips & UC10 & R19, R20, R21, R24 \\ \hline
+User Makes a Path Private from MyTrips & UC11 & R19, R20, R21, R22 \\ \hline
+User Modifies Personal Data & UC12 & R25, R26, R27 \\ \hline
+User Views Personal Statistics & UC13 & R25, R26 \\ \hline
+\end{tabular}
+\caption{Traceability Matrix: Scenarios to Use Cases and Requirements.}
+\end{table}
+
+
+
+\subsection{Performance Requirement}
+
+\noindent \textbf{PR1}: The system must detect that the user is biking within 2 seconds from the moment the user starts moving at bike-compatible speed.
+
+\noindent \textbf{PR2}: During automatic tracking, the dynamic map displayed during a trip must refresh the user's position at least every 0.033 second (30 fps).
+
+\noindent \textbf{PR3}: The system must classify and register potential anomalies within 0.05 s from receiving sensor data.
+
+\noindent \textbf{PR4}: When the user pauses or resumes the automatic tracking, the system must update its state and the user interface within 0.5 second.
+
+\noindent \textbf{PR5}: The system shall correctly match at least 95\% of the manually drawn path to the corresponding real-world street segments.
+
+\noindent \textbf{PR6}: When users request bike paths between two locations, the system must display the available routes within 5 seconds.
+
+\noindent \textbf{PR7}: If the external weather service does not respond within 5 seconds when BBP requests data, the system must complete trip creation without weather data.
+
+\noindent \textbf{PR8}: Once the user confirms the publication of a path, the system must update or create the corresponding community path within 2 seconds.
+
+\noindent \textbf{PR9}: The system must handle up to 20000 automatic trip sessions running simultaneously.
+
+\noindent \textbf{PR10}: BBP must guarantee 99\% uptime on an annual basis.
+
+\subsection{Design Constraints}
+
+\subsubsection{Standards compliance}
+
+Since BBP processes personal data and location information, it must comply with the General Data Protection Regulation (GDPR), ensuring that sensitive information, such as habitual routes or identifiable mobility patterns, is never exposed or made inferable.
+
+External services integrated into the system, for example the weather information provider,  must comply with widely adopted API communication standards and guarantee secure data transmission via HTTPS.
+
+\subsubsection{ Hardware Limitations}
+
+To ensure correct operation of BBP, user devices must satisfy the following minimum hardware requirements:
+\begin{itemize}
+    \item \textbf{GPS Module:} devices must include a functioning GPS receiver. Accurate trip tracking and location-based functionalities rely on continuous GPS availability.
+    \item \textbf{Motion Sensors:} devices must be equipped with both an accelerometer and a gyroscope. These sensors are essential for detecting anomalies, such as potholes.
+    \item \textbf{Internet Connection:} a stable internet connection of at least 2 Mbps is required to display maps, retrieve updated bike path information, access external services and synchronize trip data. 
+    \item \textbf{Battery Availability:} devices must have a battery capacity of at least 3,000 mAh, ensuring continuous operation of sensors and tracking functionalities throughout an average 30 km bicycle trip. 
+    \item \textbf{Screen Resolution:} a minimum screen resolution of 1280×720 px is required to ensure proper visualization of maps, interactive tools, and trip summaries.
+\end{itemize}
+
+\subsubsection{ Other constraints}
+
+    The application must be designed for a general audience, including users who may not be familiar with cycling-related technical terminology or advanced digital tools. As a consequence, the user interface must remain simple, intuitive, and easily navigable, ensuring that essential functionalities, such as starting/stopping trip recording in automatic mode, publishing a path, or drawing a manual route, are understandable without prior training.
+    \\Since the app involves outdoor usage, the interface must remain readable under varying lighting conditions, for instance direct sunlight, and must offer sufficiently large UI elements to allow safe interaction while biking or immediately before/after cycling.
+    \\To ensure the safety of the user, BBP cannot require interaction while the user is biking; all user inputs during trips must be minimized or deferred, and automatic-mode operations must run without requiring real-time manual input.
+
+\subsection{Software System Attribute}
+
+\subsubsection{Reliability}
+Since the Best Bike Paths (BBP) system, particularly the Automatic mode, relies heavily on data collected through smartphone sensors (accelerometer, gyroscope, GPS), the system's reliability is strictly tied to its ability to process this information accurately. It is essential that the software be robust enough to handle temporary GPS signal losses, avoiding interruptions of the tracking session or the generation of false positives regarding road anomalies (such as potholes). Furthermore, the reliability of the "Path Score" calculation algorithm and of the aggregated data regarding the presence of potholes or traffic is fundamental for consistency and safety, since the system must ensure that the aggregated indicators reflect real-world conditions with a high degree of confidence, to avoid recommending dangerous routes.
+\subsubsection{Availability}
+The backend system must guarantee high uptime (indicatively 99.9\%) during daytime hours and on weekends, periods corresponding to peaks in cycling activity, ensuring that planning and path search functions are always accessible when needed. Furthermore, scheduled maintenance operations will be limited to low-traffic night-time time windows to minimize the impact on users.
+\subsubsection{Security}
+Regarding user registration, the creation of a new profile is verified via an email containing a specific account activation link.
+Furthermore, managing sensitive data that includes physical profiling information (such as weight, age, and height) and precise details on user movements, the system must adhere to rigorous security standards and regulatory compliance (e.g., GDPR). All personal information stored in the database must be protected using advanced encryption techniques, while access credentials must be stored exclusively in the form of irreversible cryptographic hashes, ensuring that passwords are never visible in plain text, not even to system administrators. Finally, a specific level of security must be applied to geographic privacy: when a user decides to make a path public, the system must aggregate data in a completely anonymous manner, so as not to compromise personal safety and the confidentiality of users' lifestyle habits.
+\subsubsection{Maintainability}
+To guarantee the system's evolution over time and reduce management costs, the BBP architecture has been designed by prioritizing a high degree of modularity and decoupling between components. In particular, the sensor data acquisition module is structured independently, allowing for the transparent management of different types of hardware for data collection and device heterogeneity without impacting the application core or user data management. Furthermore, the integration with third-party services, such as the External Weather Service, is mediated by standardized interfaces. This approach ensures that any changes in the APIs of external providers or the replacement of the provider itself require modifications limited exclusively to the connection module, leaving the rest of the system unchanged.

@@ -1,0 +1,123 @@
+\noindent
+The traceability matrix provided below aims to establish a clear connection between the requirements outlined in the Requirements Analysis and Specification Document (RASD) and the components of the BBP system responsible for addressing them. The referenced components are discussed in greater detail in Section 2.2, Component View, of this Design Document, where their roles and responsibilities within the system are thoroughly explained.
+
+\begin{longtable}{|p{1.2cm}|p{6.2cm}|p{6.4cm}|}
+\hline
+\textbf{ReqID} & \textbf{Requirement Description} & \textbf{Components Involved} \\
+\hline
+\endfirsthead
+
+\hline
+\textbf{ReqID} & \textbf{Requirement Description} & \textbf{Components Involved} \\
+\hline
+\endhead
+
+R1 & The system must allow the user to register by entering the necessary information. &
+User Interface Manager, Network Manager, API Gateway, Account Service microservice (SignUp/In Manager, AccountDB), Email Service \\
+\hline
+
+R2 & The system must allow the user to authenticate by entering email and password. &
+User Interface Manager, Network Manager, API Gateway, Account Service microservice (SignUp/In Manager, AccountDB) \\
+\hline
+
+R3 & The system must allow login only to users who have an active account. &
+User Interface Manager, Network Manager, API Gateway, Account Service microservice (SignUp/In Manager, AccountDB) \\
+\hline
+
+R4 & The system must allow the authenticated user to access the ``Register a trip'' section. &
+User Interface Manager, Network Manager, API Gateway \\
+\hline
+
+R5 & The system must allow entering the traveled path and confirming it. &
+User Interface Manager, Map Visualization Manager \\
+\hline
+
+R6 & The system must allow the user to enter all form data in manual mode and confirm it. &
+User Interface Manager, Network Manager, API Gateway, Trip Service microservice (Trip Manager, Trip DB) \\
+\hline
+
+R7 & The system must allow the user to publish the trip information. &
+User Interface Manager, Network Manager, API Gateway, Trip Service microservice (Publication Manager), Path Management Service microservice (Anonymization Module, Publication Manager, Geospatial DB) \\
+\hline
+
+R8 & The system must allow the user to view the newly registered trip in the ``My Trips'' section. &
+User Interface Manager, Network Manager, API Gateway, Trip Service microservice (MyTrip Manager, Trip DB) \\
+\hline
+
+R9 & The system must allow the user to activate or deactivate the toggle dedicated to the automatic start of trips. &
+User Interface Manager, Trip Tracking Manager, Map Visualization Manager \\
+\hline
+
+R10 & The system must allow pausing a trip in progress. &
+User Interface Manager, Trip Tracking Manager, Map Visualization Manager \\
+\hline
+
+R11 & The system must allow resuming a trip previously paused. &
+User Interface Manager, Trip Tracking Manager, Map Visualization Manager \\
+\hline
+
+R12 & The system must allow ending a trip in progress. &
+User Interface Manager, Trip Tracking Manager, Sensor Manager, Map Visualization Manager \\
+\hline
+
+R13 & The system must allow the display of the form at the end of the ride in automatic mode. &
+User Interface Manager, Trip Tracking Manager \\
+\hline
+
+R14 & The system must allow the user to modify the pre-filled data within the form at the end of the ride. &
+User Interface Manager \\
+\hline
+
+R15 & The system must allow the user, whether registered or unregistered, to view the initial screen containing the search bar and suggested paths. &
+User Interface Manager, Network Manager, API Gateway, Search Service microservice (Search Manager, Geospatial DB) \\
+\hline
+
+R16 & The system must allow the user, whether registered or unregistered, to search for a path. &
+User Interface Manager, Network Manager, API Gateway, Search Service microservice (Search Manager, Geospatial DB) \\
+\hline
+
+R17 & The system must allow the user, whether registered or unregistered, to view the searched paths. &
+User Interface Manager, Map Visualization Manager, Network Manager, API Gateway, Search Service microservice (Search Manager, Geospatial DB) \\
+\hline
+
+R18 & The system must allow the user to filter the searched paths based on their needs. &
+User Interface Manager, Network Manager, API Gateway, Search Service microservice (Search Manager, Geospatial DB) \\
+\hline
+
+R19 & The system must allow the registered user to access the ``My Trips'' section. &
+User Interface Manager, Network Manager, API Gateway \\
+\hline
+
+R20 & The system must show the user in the ``My Trips'' section all trips performed by the user. &
+User Interface Manager, Network Manager, API Gateway, Trip Service microservice (MyTrip Manager, Trip DB) \\
+\hline
+
+R21 & The system must allow the user to view the information of a trip by clicking on it. &
+User Interface Manager, Map Visualization Manager, Network Manager, API Gateway, Trip Service microservice (MyTrip Manager, Trip DB) \\
+\hline
+
+R22 & The system must allow the user to make the information regarding a trip private at any time. &
+User Interface Manager, Network Manager, API Gateway, Trip Service microservice (Publication Manager), Path Management Service microservice (Publication Manager, Geospatial DB) \\
+\hline
+
+R23 & The system must allow the user to make the information regarding a trip public at any time. &
+User Interface Manager, Network Manager, API Gateway, Trip Service microservice (Publication Manager), Path Management Service microservice (Anonymization Module, Publication Manager, Geospatial DB) \\
+\hline
+
+R24 & The system must allow the user to delete a trip at any time. &
+User Interface Manager, Network Manager, API Gateway, Trip Service microservice (MyTrip Manager, Trip DB), Path Management Service microservice (Publication Manager, Geospatial DB) \\
+\hline
+
+R25 & The system must allow the user to access the ``My Account'' section. &
+User Interface Manager, Network Manager, API Gateway \\
+\hline
+
+R26 & The system must allow the user to view their personal information. &
+User Interface Manager, Network Manager, API Gateway, Account Service microservice (Profile Manager, AccountDB) \\
+\hline
+
+R27 & The system must allow the user to modify their personal information. &
+User Interface Manager, Network Manager, API Gateway, Account Service microservice (Profile Manager, AccountDB) \\
+\hline
+
+\end{longtable}

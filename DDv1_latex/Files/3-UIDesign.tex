@@ -1,0 +1,118 @@
+This chapter presents the User Interface (UI) proposal for the BBP application. Compared to the RASD documentation, the set of screens has been expanded to provide a more granular view of the user experience. Within the mockups, specific sections or elements are highlighted using blue circular markers containing an alphabetic identifier. This symbology is designed to establish a unique mapping between interface components, the corresponding Use Cases, and Functional Requirements, thereby ensuring full traceability of design choices.
+\newline
+\subsection{UI Mockup}
+\textbf{User Registration}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{./Images/UI/SignUp.png}
+    \caption{User Registration Screen}
+    \label{ui-signup}
+\end{figure}
+
+\newpage
+\textbf{User Login}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{./Images/UI/login.png}
+    \caption{User Login Screen}
+    \label{ui-login}
+\end{figure}
+
+\newpage
+\textbf{Searching for a Path}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{./Images/UI/SearchTrip.png}
+    \caption{Search Trip Screen}
+    \label{ui-search-trip}
+\end{figure}
+
+\newpage
+\textbf{Visualization of a Searched Path}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{./Images/UI/SearchResults.png}
+    \caption{Search Results Screen}
+    \label{ui-search-results}
+\end{figure}
+
+\newpage
+\textbf{User Registers a Trip in Manual Mode or Automatic Mode}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{./Images/UI/RegisterTrip.png}
+    \caption{Register Trip Screen}
+    \label{ui-register-trip}
+\end{figure}
+
+\newpage
+\textbf{Publication, privatization, cancellation of a trip}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{./Images/UI/TripVisualization.png}
+    \caption{Trip Visualization Screen}
+    \label{ui-trip-visualization}
+\end{figure}
+
+\newpage
+\textbf{User Views Their Trips}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{./Images/UI/myTrip.png}
+    \caption{My Trips Screen}
+    \label{ui-my-trips}
+\end{figure}
+
+\newpage
+\textbf{User Profile and Statistics}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{./Images/UI/Profile.png}
+    \caption{Profile Screen}    \label{ui-profile}
+\end{figure}
+
+\newpage
+\subsection{UI Marker Traceability Table}
+The following table establishes the mapping between UI markers, scenarios, Use Cases, and Functional Requirements:
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|c|X|l|X|}
+\hline
+\textbf{UI Marker} & \textbf{Scenario} & \textbf{Use Case ID} & \textbf{Functional Requirements} \\
+\hline
+A & User Registration & UC1 & R1, R2, R3 \\
+\hline
+B & User Login & UC2 & R1, R2, R3 \\
+\hline
+C & Searching for a Path & UC3 & R15, R16, R18 \\
+\hline
+I & Visualization of a Searched Path & UC4 & R17 \\
+\hline
+D & User Registers a Trip in Manual Mode / Feedback & UC5 & R4, R5, R6, R7, R8 \\
+\hline
+E & Automatic Mode: Start, Pause, End, and Feedback & UC6 & R9, R10, R11, R12, R13, R14, R6, R7, R8 \\
+\hline
+F & User Views Their Trips (MyTrips) & UC7 & R19, R20, R21 \\
+\hline
+G & Publish a Trip / Make a Path Private & UC9, UC11 & R19, R20, R21, R22, R23 \\
+\hline
+H & User Deletes a Trip from MyTrips & UC10 & R19, R20, R21, R24 \\
+\hline
+L & User Modifies Personal Data & UC12 & R25, R26, R27 \\
+\hline
+M & User Views Personal Statistics & UC13 & R25, R26 \\
+\hline
+\end{tabularx}
+\caption{UI Marker Traceability: Mapping between Interface Components, Use Cases, and Functional Requirements}
+\label{tab:ui-marker-traceability}
+\end{table}
+

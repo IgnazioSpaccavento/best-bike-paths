@@ -1,0 +1,80 @@
+\documentclass [11pt,twoside]{article}
+\input{commandsFile}
+\raggedbottom
+\begin{document}
+
+
+
+\begin{titlepage}
+    \centering
+    
+    \vspace{4cm}
+    
+    % Titolo principale
+    {\Huge \textbf{Requirement Analysis and Specification Document}} \\
+    \vspace{1cm}
+    {\Large \textbf{Best Bike Paths}} \\
+    
+    \vspace{1.5cm}
+    
+    % Autori
+    {\Large Ignazio Spaccavento, Nicola Attanasio, Christian Miele} \\
+    
+    \vspace{1cm}
+    
+    % Data
+    {\Large February 2, 2026}
+    
+    \vfill
+    
+    % Logo e Nome Università
+    % Nota: assicurati di avere il file del logo nella stessa cartella (es: logo_polimi.png)
+    \includegraphics[width=0.3\textwidth]{Example+Of+Latex+Doc/Images/logo_polimi.png} \\ 
+    \vspace{0.5cm}
+    
+\end{titlepage}
+
+
+\newpage
+\tableofcontents
+\newpage
+
+%------------------------------------------------------------------------------------------------------------------------------------------------
+\clearpage
+{\color{Black}{\section{Introduction}}}
+\label{sect:introduction}
+\input{Files/introduction}
+
+%------------------------------------------------------------------------------------------------------------------------------------------------
+\clearpage
+{\color{Black}{\section{Overall Description}}
+\label{sect:overview}
+\input{Files/overview}
+
+%------------------------------------------------------------------------------------------------------------------------------------------------
+\clearpage
+{\color{Black}{\section{Specific Requirements}}}
+\label{sect:requirements}
+\input{Files/requirements}
+
+%------------------------------------------------------------------------------------------------------------------------------------------------
+\clearpage
+{\color{Black}{\section{Formal Analysis Using Alloy}}}
+\label{sect:alloy}
+\input{Files/alloy}
+
+%------------------------------------------------------------------------------------------------------------------------------------------------
+\clearpage
+{\color{Black}{\section{Effort Spent}}}
+\label{sect:effort}
+\input{Files/effort}
+
+
+%------------------------------------------------------------------------------------------------------------------------------------------------
+\clearpage
+\addcontentsline{toc}{section}{References}
+\bibliographystyle{plain}
+\bibliography{main}
+
+\end{document}
+\end{document}

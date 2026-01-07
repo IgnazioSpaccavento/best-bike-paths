@@ -1,0 +1,399 @@
+\subsection{Product perspective}
+\subsubsection{Scenarios}
+
+\subsubsection*{User Registration and Login}
+User $Mario$ accesses the welcome screen of the BBP application and selects the option to register. 
+The system presents a registration form where $Mario$ enters their identifying information 
+(first name, last name, email, and password) and the physical data required for profiling 
+(height, weight, age, gender, and nationality).
+
+Once the data is submitted, the system notifies $Mario$ that a verification email has been sent. 
+$Mario$ checks their inbox, opens the message received from BBP, and selects the confirmation link. 
+$Mario$ is then redirected to a web page confirming successful registration and inviting them to log in.
+
+$Mario$ returns to the application and presses the \textit{Log in} button. $Mario$ enters their credentials 
+(email and password); upon successful validation, the system redirects $Mario$ to the Home screen to begin using the available features.
+
+\subsubsection*{Searching for a Path}
+User $Mario$ views the application's Home screen, which prominently displays a selection of paths located 
+near their current position, sorted by rating in descending order.
+
+Intending to plan a specific route, $Mario$ interacts with the search interface by entering the starting 
+point and destination in the dedicated fields. Once the search is initiated, the system processes 
+the request and returns a list of recommended paths located within a 500-meter radius of the selected points.
+
+Upon receiving the results, $Mario$ uses the filtering features to refine the search and identify the ideal path.
+
+\subsubsection*{Visualization of a Searched Path}
+After analyzing the search results, User $Mario$ selects a path of interest. 
+The system opens a detailed view showing the route on a geographic map.
+
+In this view, $Mario$ consults key practicability metrics: overall path score, reports of potholes, 
+current traffic levels, and estimated pedestrian density. $Mario$ scrolls through community feedback to read anonymous reviews.
+
+\subsubsection*{User Registers a Trip in Manual Mode}
+User $Mario$ accesses the \textit{Register a trip} section via the button located below \textit{Register}. 
+The system activates the map interface, centering on the user's current geographical position.
+
+$Mario$ searches for an address and places markers to define the starting and ending points of the route. 
+The system adjusts the zoom level accordingly. 
+Using touch interaction, $Mario$ manually traces the route. The system aligns the drawing with the actual road network. 
+$Mario$ then provides additional data about the trip (travel time, date) and confirms to save the trip.
+
+\subsubsection*{User Provides Feedback for the Trip in Manual Mode}
+Once the path is confirmed, User $Mario$ fills out a feedback form containing:
+\begin{itemize}
+    \item Path rating;
+    \item Review;
+    \item Presence of potholes: None, Few, Medium, Many, Impracticable;
+    \item Presence of traffic: None, Little, Medium, Heavy, Impracticable;
+    \item Presence of people: None, Few, Medium, Many, Impracticable.
+\end{itemize}
+
+After checking the provided information, $Mario$ confirms the entered data.
+
+\subsubsection*{User Starts a Trip in Automatic Mode}
+User $Mario$ accesses the \textit{Register a trip} section and enables Automatic mode. 
+Once pedaling begins, the system detects movement and starts tracking the path. 
+The interface shows a dynamic map with real-time data (including a timer) and offers options to pause or end the session.
+
+\subsubsection*{User Pauses Automatic Mode}
+During the trip, User $Mario$ selects the \textit{Pause} command. 
+The system suspends GPS tracking and the timer. 
+To resume, $Mario$ selects \textit{Resume}, allowing the system to restart tracking.
+
+\subsubsection*{User Ends the Trip}
+At the final destination, User $Mario$ selects the option to end the ride. 
+The system requests confirmation. 
+Upon confirmation, the session ends and the recorded data is saved.
+
+\subsubsection*{User Provides Feedback for the Trip in Automatic Mode}
+Once the path is confirmed, $Mario$ fills out a feedback form. 
+The following fields are pre-filled automatically but can be modified:
+\begin{itemize}
+    \item Date;
+    \item Travel time;
+    \item Kilometers traveled;
+    \item Presence of potholes;
+    \item Presence of traffic.
+\end{itemize}
+
+$Mario$ then completes the form with:
+\begin{itemize}
+    \item Path rating;
+    \item Review;
+    \item Presence of people: None, Few, Medium, Many, Impracticable.
+\end{itemize}
+
+After reviewing the information, $Mario$ confirms the entered data.
+
+\subsubsection*{User Views Their Trips}
+User $Mario$ opens the \textit{MyTrips} screen and views their trips in chronological order. 
+By selecting a trip, $Mario$ can see recorded statistics such as calories burned, average speed, and a map of the traveled route.
+
+\subsubsection*{User Publishes a Trip from the MyTrips Screen}
+User $Mario$ accesses the \textit{MyTrips} section and selects a previously saved trip. 
+In the detail view, $Mario$ uses the \textit{Publish} command to make the path visible to the community.
+
+\subsubsection*{User Deletes a Trip from the MyTrips Screen}
+User $Mario$ accesses the \textit{MyTrips} screen and presses the delete button (trash icon). 
+After confirmation, the trip is removed. 
+If the associated path had been published, the publication is also deleted.
+
+\subsubsection*{User Makes a Path Private from the MyTrips Screen}
+User $Mario$ decides to make a previously published path private. $Mario$ accesses \textit{MyTrips}, selects the trip, and 
+uses the dedicated button to disable the public visibility of the path.
+
+\subsubsection*{User Modifies Personal Data}
+User $Mario$ accesses the \textit{Profile} screen to manage their profile. 
+$Mario$ views the personal data entered during registration, selects the edit button, modifies the fields, and confirms the changes.
+
+\subsubsection*{User Views Personal Statistics}
+User $Mario$ navigates to the \textit{Profile} section to monitor physical performance. 
+$Mario$ reviews statistics including:
+\begin{itemize}
+    \item Total number of activities performed;
+    \item Monthly kilometers traveled since installation;
+    \item Average calories burned;
+    \item Trip with the longest distance;
+    \item Trip with the maximum speed.
+\end{itemize}
+
+\subsubsection*{User Deletes an Account}
+Intending to permanently leave the service, User $Mario$ accesses the \textit{Profile} section and selects the option 
+to delete the account. 
+The system requests definitive confirmation. 
+Upon confirmation, the system permanently erases all personal data, recorded trips, and statistics, and redirects $Mario$ to the welcome screen.
+
+\subsubsection{Domain Class Diagram}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{./Images/classDiagram.png}
+    \caption{UML Class Diagram \cite{UML}}
+    \label{class-diagram}
+\end{figure}
+
+In the class diagram above, the composition relationship between \textit{Trip} and \textit{PathReview} was chosen to bind the existence of a review to the specific trip that generated it: a feedback cannot exist without the physical experience (the \textit{Trip}) that supports it. In parallel, the aggregation relationship between \textit{Path} and \textit{PathReview} highlights how the ``Path'' is a persistent entity built by collecting reviews from various users; this allows the \textit{Path} to dynamically update its statistics by processing data coming from the \textit{PathReview} instances connected to it.
+
+The user hierarchy (\textit{User} specialized into \textit{RegisteredUser} and \textit{NonRegisteredUser}) was instead introduced to manage access, preventing unauthenticated users from instantiating trips or modifying the system state.
+
+Differently, the hierarchy introduced for the \textit{Trip} class (divided into \textit{ManualTrip} and \textit{AutomaticTrip}) was necessary to isolate the technical complexity of data acquisition: while the automatic trip strictly depends on \textit{SensorReadings} for real-time tracking, the manual one is based on \textit{a posteriori} insertion logic, while maintaining a common interface for statistics calculation.
+
+\subsubsection{State diagrams}
+
+In this subsection, state diagrams are presented to model the lifecycle of the system’s core domain
+entities. The goal is to describe the stable states these objects can assume over time and the events or
+conditions that trigger transitions between them.
+
+Specifically, two complementary state machines are introduced:
+
+\begin{itemize}
+    \item \textbf{Trip}: which captures how a trip evolves after its creation, including transitions related to storage, visibility changes (public/private), and deletion.
+
+\item \textbf{Path}: which represents the community-shared aggregation of route information contributed by
+published trips, and whose lifecycle changes as data is added, updated, or removed.
+\end{itemize}
+
+Together, these diagrams provide a clear representation of how the system’s persistent objects evolve
+and how shared data structures are maintained over time.
+
+
+\subsubsection*{Trip Lifecycle}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{./Images/state_diagram/3-TripLifecycle.png}
+    \caption{Trip Lifecycle State Diagram \cite{plantuml}}
+    \label{stateDiagram1}
+\end{figure}
+
+
+This diagram represents the lifecycle of a trip starting from the \texttt{createTrip()} action, which is executed at the end of either the automatic or manual registration mode. Once created, the trip enters the composite state Trip Stored, within which it can be in one of two configurations: Published or Not Published, depending on whether the user chooses to make the trip’s path information publicly available. At any moment, the user can switch from Published to Not Published (and vice versa), or permanently remove the trip, an event that leads to the final state of the diagram, as the trip’s lifecycle comes to an end.
+
+\subsubsection*{Path Lifecycle}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth]{./Images/state_diagram/4-PathLifecycle.png}
+    \caption{Path Lifecycle State Diagram \cite{plantuml}}
+    \label{stateDiagram2}
+\end{figure}
+
+
+This diagram illustrates the main states a publishable path can assume within the system. A path represents the reconstructed route associated with one or more trips that users have chosen to publish.
+
+A path does not exist in the system until a user publishes, for the first time, information about a route that the system has never encountered before. At that moment, the operation to create a new path (\texttt{createCommunityPath()}) is triggered, and the lifecycle of the path begins. The system creates a new path entity and places it in the Stored state, where it becomes available for consultation and future updates.
+
+When new public information referring to the same route is published by other users, the path transitions temporarily to the Updating state. During this phase, the system aggregates and merges the newly received contributions. After the update is completed, the path returns to the Stored state.
+
+If all public information associated with the path is later removed or made private,meaning that no published trip contributes to that path anymore, the system removes the path. In this case, the lifecycle ends, and the diagram reaches its final state, as the path is no longer represented or meaningful within the system.
+
+\subsection{Product function}
+
+\noindent
+All map-related features (visualization of routes, interactive selection of start and end points, and display of suggested paths) are implemented and rendered internally by the BBP system, without relying on external third-party mapping services for the core functionalities.
+
+\subsubsection*{Sign up \& login}
+The feature allows the user to register in the system by providing their personal information.
+
+During the registration process, the password must be entered twice to ensure it is typed correctly and to prevent potential input errors.
+
+At the end of the registration, the system automatically sends the user a confirmation email containing a link required to activate the account. The registration is considered complete only after the user clicks on this activation link.
+
+From this point on, the user can log in using their credentials and, once authenticated, is redirected to the ``Home'' section, where they can begin using the main features of the application. All provided data is stored in encrypted form in the database to ensure the confidentiality of the user's information.
+
+
+\subsubsection*{Profile enhancement}
+This feature allows the user to edit and update their personal information through the form available in the ``My Account'' section. The information is updated and saved to the database once the user confirms the changes by clicking the ``Save Changes'' button located at the bottom of the form.
+
+
+\subsubsection*{Manual mode}
+This feature allows the user to manually record a trip by entering all required information through the ``Register a Trip'' section.
+
+The application displays a map centered on the user's current location (subject to permission). If location permissions are denied, the map is centered on the geographic area corresponding to the user's country. If the country was not specified during registration, the map is centered on a default location. In all cases, the user can manually search for streets within a specific city.
+
+BBP allows the user to select the start and end points of the route using two on-screen markers. The application then automatically adjusts the zoom level based on these endpoints and prompts the user to manually draw the route taken using the device's touch screen. Once the line is drawn, the system identifies the streets corresponding to the sketched route and highlights the resulting path.
+
+At this stage, the user can:
+\begin{itemize}
+    \item Confirm the streets detected by the application, or
+    \item Redraw the route if any detected streets are incorrect.
+\end{itemize}
+
+After confirmation, a form is displayed containing the details of the trip, including:
+\begin{itemize}
+    \item Travel time
+    \item Date of the trip
+    \item Route rating (from 1 to 5 stars)
+    \item Textual review (anonymous if published)
+    \item Presence of potholes
+    \begin{itemize}
+        \item Options: None, Few, Moderate, Many, Unusable
+    \end{itemize}
+    \item Presence of traffic
+    \begin{itemize}
+        \item Options: None, Few, Moderate, Many, Unusable
+    \end{itemize}
+    \item Presence of people
+    \begin{itemize}
+        \item Options: None, Few, Moderate, Many, Unusable
+    \end{itemize}
+\end{itemize}
+
+Once the data is confirmed, the application asks whether the user wishes to make the route public. Regardless of the choice, the trip is saved in the database and can be viewed in the ``My Trips'' section.
+
+If the user provided optional personal data during registration, the application also automatically computes the calories burned and the average speed of the trip.
+
+\subsubsection*{Automatic mode}
+BBP allows the user to start the automatic recording of a trip. Automatic recording is enabled only if the user has activated the toggle for automatic mode and the application is open.
+
+Once these conditions are met, the system begins detecting the route based on data collected from the device's accelerometer.
+
+When the recording starts, a pop-up is displayed showing a map and general session information, including an active timer, the distance traveled, and two functional buttons: ``End'' and ``Pause.''
+
+If the user selects ``Pause,'' both the route recording and the timer are temporarily suspended. In this state, the ``Pause'' button is replaced with ``Resume,'' allowing the user to continue tracking from the exact point where the session was interrupted.
+
+At the end of the route, after the user presses the ``End'' button and confirms, a form is displayed containing the following fields:
+\begin{itemize}
+    \item Route rating (from 1 to 5 stars)
+    \item Textual review
+    \item Presence of potholes, pre-filled using a ratio between the distance traveled and potholes detected by the gyroscope (editable)
+    \begin{itemize}
+        \item Options: None, Few, Moderate, Many, Unusable
+    \end{itemize}
+    \item Presence of traffic, automatically pre-filled based on the ratio between the distance traveled and segments recorded at speeds below 10 km/h (also editable)
+    \begin{itemize}
+        \item Options: None, Few, Moderate, Many, Unusable
+    \end{itemize}
+    \item Presence of people
+    \begin{itemize}
+        \item Options: None, Few, Moderate, Many, Unusable
+    \end{itemize}
+\end{itemize}
+
+The fields concerning the date, travel time, and distance traveled cannot be modified, as they are generated from automatic measurements and altering them would compromise the reliability of the acquired data.
+
+Once all information is confirmed, the application asks the user whether they wish to make the route public. Regardless of the choice, the trip is saved in the database and becomes available in the ``My Trips'' section.
+
+Finally, the app automatically calculates the calories burned and the average speed of the route.
+
+\subsubsection*{Path publication mechanism}
+BBP allows the user to publish a path corresponding to a trip they have completed.
+
+The publication is managed through two main mechanisms:
+\begin{itemize}
+    \item Creation of a new path instance, if no other user has previously published the same route.
+    \item Updating an existing public path, if the route matches a path already stored in the system.
+\end{itemize}
+
+If the path is not yet present, BBP creates a new path instance including the following information:
+\begin{itemize}
+    \item Streets traveled
+    \item Rating
+    \item Review
+    \item Presence of potholes
+    \item Presence of traffic
+    \item Presence of people
+    \item Kilometers traveled
+\end{itemize}
+
+All data is anonymized to protect the user's privacy. This new instance is then saved in the database and published, becoming visible to all users.
+
+If the path matches an existing one, meaning it follows the same streets, with the same origin and destination, the system automatically detects the match. In this case, no new instance is created; instead, the statistics of the existing path are updated.
+
+The update follows a recency weighted logic to ensure data freshness. Specifically, the parameters (Rating, Presence of potholes, traffic, and people) are recalculated using a \textit{Weighted Moving Average} algorithm. In this calculation, the newly submitted feedback is assigned a higher weigh compared to the historical aggregate value. 
+
+This mechanism ensures that recent observations have a greater impact on the path's score than older data, allowing the system to quickly reflect changes in road conditions.As a consequence, obsolete information gradually loses its influence over time, naturally filtering out outdated reports.
+
+
+This approach enables the platform to maintain consistent, accurate, and continuously updated data, improving the quality of publicly accessible information and providing users with reliable routes evaluated by the community.
+
+\subsubsection*{Search for a path}
+BBP allows the user, whether registered or not, to access a home screen that enables searching for a route through the search bar located at the top of the interface.
+
+If the user does not wish to perform a manual search, the screen automatically displays a list of suggested routes:
+\begin{itemize}
+    \item If location services are enabled, the application displays the routes closest to the user's current position, sorted by their rating.
+    \item If location services are disabled, the most popular routes from the past month are shown instead.
+\end{itemize}
+
+The search bar consists of two text fields: one for the starting point and one for the destination. When the user selects either field, a map is displayed, centered on the user's current location, which is automatically suggested as the default starting point. If the current location is unavailable, the map is centered on a default area.
+
+The user can define or modify the start and end points using one of the following methods:
+\begin{itemize}
+    \item Manual entry of the desired address;
+    \item Direct selection on the map, choosing a point that the system automatically converts into the corresponding address.
+\end{itemize}
+
+Once the start and end points are set, the user initiates the search by selecting the magnifying-glass icon.
+
+The application returns a set of recommended routes within a 500-meter radius of the indicated points. These routes are sorted according to the following criteria, applied in order:
+\begin{itemize}
+    \item Proximity to the selected point;
+    \item Route freshness;
+    \item User rating.
+\end{itemize}
+
+An optional filter is also available, allowing users to sort results based on rating or reported potholes.
+
+\subsubsection*{Visualize ``My trips''}
+The ``My Trips'' section of BBP allows registered users to view the cards of the routes they have completed, displayed in chronological order.
+
+Each card also shows the status of the route, indicating whether it has been published or not.
+
+By selecting this label, the user can choose to make the route public at any time; however, the publication date will always correspond to the actual completion date of the trip. The user can also choose to delete the route.
+
+If the user selects a card, the app displays a detailed screen containing:
+\begin{itemize}
+    \item the statistics recorded during the trip;
+    \item a map highlighting the route taken.
+\end{itemize}
+
+\subsubsection*{Delete Account}
+This feature allows the registered user to permanently leave the service by accessing the specific command within the ``My Account'' section. To ensure safety against accidental clicks, the system requires a definitive confirmation before executing the request. Once confirmed, the system irreversibly erases the user's personal profile, along with all recorded trips and statistics, and redirects the user back to the welcome screen.
+
+\subsection{User characteristics}
+
+\subsubsection{Registered User}
+A Registered User is a user who owns an account within the application. During the registration phase, they can provide personal information, such as height, weight, and age, which is used by the application to compute performance statistics related to their trips. With an account, the user can log in and access all the functionalities offered by the application.
+
+The user can record a trip either in manual mode or in automatic mode. In manual mode, the user manually traces the path they followed and fills in all the trip-related information in a dedicated form provided by the application; once completed, they can choose whether or not to publish the data concerning the evaluation of the path taken.
+
+In automatic mode, the application automatically tracks the path during the trip. Once the trip is finished, the same form used in manual mode is presented, but with some fields already pre-filled by the application, such as the reconstructed path, the travel time, and the possible presence of obstacles, which the user can modify if necessary. As in manual mode, the user can decide whether or not to publish the information related to the path.
+
+The user can browse all recorded trips and can also search for bike paths between two points of interest using a search bar, simply specifying the starting point and the destination.
+
+\subsubsection{Non Registered User}
+A Non Registered User is a user who does not have an account within the application and, as a result, has access only to a limited set of functionalities. They can search for bike paths between two points of interest and filter the results based on criteria such as path rating, presence of potholes, or other relevant characteristics.
+
+The remaining functionalities, such as recording a trip, publishing a path, and viewing one's own trips, are not available and become accessible only after creating an account.
+
+\subsubsection{External Weather Service}
+An external weather service used to enrich trip reviews by providing additional environmental context for the data submitted by users.
+
+\subsubsection{Email Service}
+To enhance security and data integrity, the application integrates an external third-party provider responsible for email validation. This service facilitates the dispatch of verification tokens or confirmation links, allowing the system to verify user identity and mitigate the risk of bot-generated or fraudulent registrations.
+
+\subsection{Assumptions, dependencies and constraints }
+
+\subsubsection{Regulatory policies}
+The Best Bike Paths (BBP) system must comply with current regulations regarding the processing of personal data, specifically the General Data Protection Regulation (GDPR). Data collected from registered users, including personal details, trip information, and geolocation data, must be processed in a manner that is secure, transparent, and proportionate to the purposes of the service. Furthermore, all sensitive information is encrypted.
+
+The use of geolocation requires explicit authorization from the user, as it involves the processing of potentially sensitive information.
+
+Since BBP integrates meteorological data from an external service, the application must hold a valid license or usage agreement to access third-party APIs.
+
+Reviews published on bike paths must be made available anonymously to protect user privacy and prevent the indirect disclosure of sensitive habits, such as regularly frequented routes.
+
+\subsubsection{Domain assumptions}
+\begin{itemize}
+    \item[\textbf{D1}.] Every user mobile device is equipped with a functioning GPS, accelerometer, and gyroscope.
+    \item[\textbf{D2}.] The streets entered as bike paths are actually suitable for cycling.
+    \item[\textbf{D3}.] Users provide truthful information during manual data entry.
+    \item[\textbf{D4}.] Users have a stable internet connection while using the application.
+    \item[\textbf{D5}.] Meteorological data provided by the external service are reliable and up-to-date.
+    \item[\textbf{D6}.] Obstacles detected via the accelerometer and gyroscope generate motion variations that are distinguishable from normal or random movements.
+    \item[\textbf{D7}.] The maps used by the app are up-to-date and accurately depict streets and cycling paths.
+\end{itemize}
+

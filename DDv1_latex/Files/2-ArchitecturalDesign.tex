@@ -1,0 +1,655 @@
+\subsection{Overview:  high level components and interactions}
+
+From an implementation perspective, \textbf{Best Bike Paths (BBP)} is a mobile app, a choice dictated by the fact that the system must interface directly with the user's device hardware, specifically GPS, gyroscope, and accelerometer. The chosen architecture is Client-Server, divided into 2 tiers and organized according to the Microservices pattern on the backend. Furthermore, the Client does not only handle presentation, but also includes logic for processing data originating from sensors (\textbf{fat Client}). This design choice was driven by the need to guarantee high scalability, which is indispensable for managing the foreseen concurrent load peaks and for isolating faults, thereby allowing the independent maintenance of the different areas.
+
+The two distinct tiers, which collaborate to implement BBP's functionalities, are:
+
+\begin{itemize}
+
+    \item \textbf{Presentation Tier (Frontend)}: It is the entry point for the user, represented by a mobile app. It handles interaction with the cyclist, map visualization, and the collection and processing of raw data coming from sensors.
+    
+    \item \textbf{Business Logic Tier (Backend)}: It is the processing layer of BBP, structured as a cluster of independent microservices coordinated by an API Gateway. This acts as a single entry point, managing routing for client requests, authentication, and security. Communication between the different microservices occurs via REST APIs or asynchronously. Finally, each microservice includes its own local database to facilitate data decoupling and allow for different storage strategies suitable for the specific microservice.
+\end{itemize}
+
+\subsection{Component view}
+
+In this section, the decomposition of the system into its constituent components is detailed. Consistent with the adopted multi-tier architectural style, the description is divided into the two layers employed.
+
+\subsubsection{ Presentation Tier (BBP Mobile Application)}
+
+\subsubsection*{User Interface Manager}
+This component represents the presentation layer within the mobile client. It is responsible for capturing user-generated events, coordinating the flow between the app's various screens and their respective interfaces (e.g., triggering pop-up displays). Furthermore, it manages the presentation of forms and the collection of data entered into them, communicating with the \textit{Trip Tracking Manager} for the automatic population of certain fields.
+
+\subsubsection*{Map Visualization Manager}
+This is the core graphical component for all geospatial functionalities. It handles map visualization, route rendering, touch interaction management for manual route tracking, and finally, real-time position management during \textit{Automatic Mode}.
+
+\subsubsection*{Sensor Manager}
+This component handles the management of data detected by sensors. Specifically, it manages the acquisition of data detected by both the GPS and the accelerometer and gyroscope for the detection of traffic and potholes. Subsequently, it provides raw data to the \textit{Trip Tracking Manager} for processing. It also manages permissions regarding geolocation.
+
+\subsubsection*{Trip Tracking Manager}
+This component handles the local persistence of data on the mobile device during a trip. In particular, it ensures the smoothness of the user experience through the temporary storage of GPS data and controls the current Trip session (in \textit{Automatic Mode}), managing user interactions with the application in this scenario via the ``Pause'' / ``Resume'' and ``Stop'' buttons. It also performs calculations on raw data detected by sensors during trip recording (presence of potholes and traffic), communicating with the \textit{User Interface Manager} to pre-fill the feedback form fields.
+
+\subsubsection*{Network Manager}
+This is the app's external communication gateway. It isolates business logic from network protocol details by handling all HTTP/HTTPS calls to the backend API Gateway.
+
+\subsubsection{ Business Logic Tier}
+This tier is composed of a component (API Gateway) acting as the single entry point between frontend and backend, and a series of separate microservices for the implementation of application functionalities. Each microservice comprises REST APIs for communication, Application Logic for the implementation of core operations executed upon request, and Local Data Storage for saving data related to that specific microservice.
+
+Below, following the API Gateway, the Application Logic and Local Data Storage for each microservice are described.
+
+\subsubsection*{API Gateway}
+This component acts as the single entry point for all communications between the mobile application and the backend. Instead of directly exposing microservices to the client, the Gateway intercepts every request, centrally managing critical aspects such as security, verifying the validity of authentication tokens (JWT), and managing SSL encryption. It also plays a fundamental role in performance by distributing incoming traffic among different service instances to prevent bottlenecks. Finally, thanks to intelligent routing rules, it directs every call to the competent microservice, completely decoupling the frontend from the system's internal structure.
+
+\subsubsection*{Account Service}
+It is the service responsible for identity management and access security, implementing the ``Sign up'' and ``Login'' functionalities.
+It is therefore formed by the following components:
+\begin{itemize}
+    \item \textbf{SignUp/In Manager}: manages user registration, including double password verification and sending the confirmation email with the activation link, authenticating users with JWT tokens and encrypting all entered data. It also handles authentication for already registered users and account deletion, orchestrating the removal of personal data (GDPR) and notifying other services to delete related data.
+    \item \textbf{Profile Manager}: also handles the update of personal data and the calculation of the user's aggregated statistics.
+\end{itemize}
+
+\paragraph{AccountDB}
+Regarding the Local Data Store, data is saved in a relational database, utilizing hashing algorithms for passwords.
+
+\subsubsection*{Trip Service}
+It is the backend microservice tasked with managing the lifecycle of registered users' trips. Since Best Bike Paths adopts a \textit{fat client} architecture, this service does not receive raw sensor data but works on information already processed and confirmed by the user via the mobile application.
+Therefore, it receives the final route data:
+\begin{itemize}
+    \item In the case of \textit{Automatic Mode}, it receives statistics calculated by the app (distance, time) and pre-filled reports (potholes detected by the gyroscope, traffic based on speed) that the user validated via the specific form, and the completed path detected via GPS.
+    \item In the case of \textit{Manual Mode}, it receives the specific form filled out by the user and the path tracked by them after the relative confirmation.
+\end{itemize}
+
+This microservice is composed of three main components:
+\begin{itemize}
+    \item \textbf{Trip Manager}: once data is received, it handles aggregation into a single instance, data enrichment via an external weather service, and calculates end-of-trip metrics (calories burned and average speed).
+    \item \textbf{Publication Manager}: coordinates the transition of a trip from ``private'' to ``publish'' status and vice versa, communicating with the Path Management Service to activate the publication (or privatization) mechanism.
+    \item \textbf{MyTrip Manager}: Manages the ``Visualize My Trips'' section, retrieving the user's trip history from the database and providing for their deletion, communicating with the Path Management Service for the elimination of aggregated data.
+\end{itemize}
+
+\paragraph{TripDB}
+Regarding the Local Data Store, a relational database is implemented for saving trip instances and the data within them, with spatial extensions for managing map storage.
+
+\subsubsection*{Path Management Service}
+The following microservice handles path publication, the merging of aggregated data for existing paths, and the anonymization of all information. Furthermore, it ensures the removal of aggregated path information should the associated trip be made private or deleted.
+
+It is composed of the following components:
+\begin{itemize}
+    \item \textbf{Anonymization Module}: a module that receives path data to be published from the Trip Service, selects the data included in the path definition, and renders it totally anonymous.
+    \item \textbf{Publication Manager}: Executes a Geometric Map Matching algorithm on the path instance received from the Anonymization Module to verify if the sequence of traveled roads, the origin, and the destination coincide with an existing Path in the spatial database. If a match is found, the component does not create a duplicate but performs a Data Merging operation to update route statistics (rating, presence of potholes, traffic, crowding). To manage Data Freshness, it applies a Weighted Moving Average algorithm. In this calculation, newly received feedback is assigned a higher mathematical weight compared to the accumulated history. In case of no match, it handles the creation of the path instance. Finally, it handles the removal of aggregated data in case of trip cancellation or route privatization (or the removal of the path instance in the absence of data regarding the path), communicating with the Trip Service.
+\end{itemize}
+
+\paragraph{Geospatial DB (Main)}
+Regarding Local Data Storage, it is implemented with a relational geospatial database that saves the list of validated routes, the roads composing them, and the data characterizing them.
+
+\subsubsection*{Search Service}
+It is the microservice responsible for providing users, both registered and visitors, with tools to search for public routes. While the Path Management Service handles data creation and updates, this service is optimized for rapid consultation and filtering. This occurs via the \textbf{Search Manager}, which contains ranking and filtering algorithms. This component must calculate which routes fall within a 500-meter radius from the points indicated by the user and apply sorting criteria.
+
+\paragraph{GeospatialDB (Replica)}
+Regarding Local Data Storage, to keep the microservice separate from the Path Management Service, a geospatial database is implemented that receives data using an asynchronous strategy. When the Path Management Service creates or updates a path instance, it sends the event to an Event Bus. The Search Service receives the event and updates its local storage with the new data. This database is optimized for route searching and contains flags for result filtering.
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{./Images/Component.png}
+    \caption{UML Component Diagram \cite{UML}}
+    \label{component-diagram}
+\end{figure}
+
+\subsection{Deployment View}
+
+This section details the physical configuration of the Best Bike Paths (BBP) system, mapping the software components identified in the Component View onto hardware nodes and execution environments.
+The deployment architecture has been designed adopting a Client-Server approach distributed over a Cloud infrastructure.
+The choice of a Cloud-based deployment architecture is dictated by the need to separate component development and scale only services with high demand. Furthermore, heavy computation (such as Map Matching and data aggregation) is offloaded to cloud servers, saving battery and resources on the mobile device, which is limited to data collection and visualization.
+
+\subsubsection{Nodes and Execution Environments}
+The system is distributed over two physical macro-levels: the user's device (smartphone or other mobile devices) and the Cloud infrastructure hosting the backend.
+
+\subsubsection*{User Device (Client Node)}
+Represents the physical device owned by the end user, namely a smartphone (or mobile devices in general), running Android or iOS operating systems and equipped with an internet connection, GPS, accelerometer, and gyroscope.
+The BBP application is installed locally on this node, and all Presentation Tier components are executed within this environment.
+
+\subsubsection*{Cloud Backend Infrastructure (Server Nodes)}
+The server side is hosted on the Amazon AWS Cloud provider to ensure elasticity and reliability. The infrastructure is subdivided into the following nodes:
+
+\begin{itemize}
+    \item \textbf{Firewall Node}: Located at the boundary between the Client Node and Server Nodes, this component serves as the primary protective shield for the entire architecture. Its task is to filter all incoming traffic from mobile devices, allowing passage exclusively to legitimate requests and blocking intrusion attempts or network attacks (such as DDoS).
+    
+    \item \textbf{API Gateway Node}: This is the single entry point, hosting the API Gateway component and realized via a Managed Cloud Service (AWS API Gateway). This architectural choice allows delegating the management of incoming traffic scalability and SSL termination to the cloud provider. Additionally, the component acts as a first line of defense, executing JWT token validation via native security policies.
+    
+    \item \textbf{Application Cluster}: This node represents the compute cluster where the microservices reside. Each microservice (Account Service, Trip Service, Path Management Service, Search Service) is placed in a Container to allow independent horizontal scalability.
+    
+    \item \textbf{Data Persistence Nodes (Database Servers)}: To manage costs and ensure data isolation, separate database instances residing on two physical clusters are planned:
+    \begin{itemize}
+        \item \textit{Relational DBMS Host}: Hosts AccountDB and TripDB.
+        \item \textit{Geospatial DBMS Host}: Hosts databases with spatial extensions (e.g., PostGIS) for the Path Management Service and Search Service.
+    \end{itemize}
+    
+    \item \textbf{Message Broker Node (Apache Kafka)}: To ensure complete decoupling between the Path Management Service and the Search Service, this node was created where the former microservice deposits update events within Kafka topics, which implements asynchronous communication. This allows the system to handle sudden traffic peaks without slowdowns: messages are persistently queued and consumed by destination services according to their own processing capacity, thus ensuring the resilience of the entire system and the eventual consistency of geospatial data.
+\end{itemize}
+
+\subsubsection{Network Topology and Protocols}
+The user device communicates with the API Gateway Node using the HTTPS protocol for REST calls and, where necessary, WebSockets for real-time updates.
+Internal Backend communication takes place on a private virtual network, not directly accessible from the outside. The API Gateway and microservices communicate via lightweight protocols, such as internal REST over HTTP, while microservices access their respective Data Persistence Nodes via native database protocols.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{./Images/deployment.png}
+    \caption{UML Deployment Diagram \cite{UML}}
+    \label{deployment-diagram}
+\end{figure}
+
+\newpage
+\subsection{Runtime View}
+
+\textbf{UC1 - User Registration}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{./Images/UC/UC1.png}
+    \caption{Sequence Diagram: UC1 - User Registration}
+    \label{uc1-diagram}
+\end{figure}
+
+The diagram illustrates the registration flow across the two tiers of the BBP architecture:
+
+\begin{itemize}
+    \item \textbf{Presentation Tier}: The UI Manager captures user data and triggers local validation before delegating the HTTPS request to the Network Manager.
+    \item \textbf{Security \& Routing}: The API Gateway intercepts the call, performing security checks and routing the payload to the SignUp Manager.
+    \item \textbf{Business Logic}: The Account Service verifies the email uniqueness in the Account DB and persists the user in a "pending" state.
+    \item \textbf{Finalization}: The Email System sends a verification link to the user; upon clicking, the SignUp Manager updates the account status to "active" in the local storage.
+\end{itemize}
+
+\newpage
+\textbf{UC2 - User Login}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{./Images/UC/UC2.png}
+    \caption{Sequence Diagram: UC2 - User Login}
+    \label{uc2-diagram}
+\end{figure}
+
+The diagram describes the authentication process, highlighting the interaction between the mobile client and the Account Service:
+
+\begin{itemize}
+    \item \textbf{Credential Handling}: The UI Manager collects the email and password, delegating the authentication request to the Network Manager.
+    \item \textbf{Security Enforcement}: The API Gateway intercepts the request and forwards it to the SignUp/In Manager, which verifies the credentials via the Account DB.
+    \item \textbf{Exception Management}: The flow handles specific exceptions, such as invalid credentials or unverified accounts, returning the corresponding HTTP status codes.
+    \item \textbf{Session Initialization}: Upon success, the SignUp/In Manager generates a JWT token; the Network Manager stores it locally to authorize subsequent calls.
+\end{itemize}
+
+\newpage
+\textbf{UC3 - Search for a Path}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{./Images/UC/UC3.png}
+    \caption{Sequence Diagram: UC3 - Search for a Path}
+    \label{uc3-diagram}
+\end{figure}
+
+The diagram illustrates the geospatial search flow based on a microservices architecture:
+
+\begin{itemize}
+    \item \textbf{Flexible Input}: The user interacts with the UI Manager, choosing whether to enter a text address or place graphical markers via the Map Visualization Manager.
+    \item \textbf{Routing and Security}: The API Gateway receives the request from the Network Manager, validates the session, and routes it to the Search Service.
+    \item \textbf{Geospatial Search}: The Search Manager queries the local Geospatial DB to identify paths within a 500-meter radius.
+    \item \textbf{Filtering and Ranking}: If extra preferences are specified, the Search Manager filters the results before returning them to the UI for final rendering on the map.
+\end{itemize}
+
+\newpage
+\textbf{UC4 - Visualization of Path Details}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{./Images/UC/UC4.png}
+    \caption{Sequence Diagram: UC4 - Visualization of Path Details}
+    \label{uc4-diagram}
+\end{figure}
+
+The diagram describes the detailed visualization of a path, highlighting the coordination of the internal mobile app components:
+
+\begin{itemize}
+    \item \textbf{Data Retrieval}: The UI Manager requests full details via the Network Manager, which queries the Search Service through the API Gateway.
+    \item \textbf{Integrated Visualization}: Once data is received from the Search Manager, the UI Manager coordinates with the Map Visualization Manager to render the road geometry and display calculated metrics (score, potholes, traffic).
+    \item \textbf{Metric Display}: The metrics presented to the user reflect the aggregated and anonymized data previously processed by the backend system.
+    \item \textbf{Local Navigation}: Navigation between the detail view and search results is managed locally by the UI Manager without additional network calls, ensuring a fluid user experience.
+\end{itemize}
+
+\newpage
+\textbf{UC5 - Manual Mode Trip Registration}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{./Images/UC/UC5.png}
+    \caption{Sequence Diagram: UC5 - Manual Mode Trip Registration}
+    \label{uc5-diagram}
+\end{figure}
+
+The diagram illustrates the manual registration of a trip, focusing on the local processing of geographic data and backend enrichment:
+
+\begin{itemize}
+    \item \textbf{Drawing \& Map Matching}: The user traces the path via the Map Visualization Manager, which internally handles the snapping of touchpoints to the actual road network. In case of an error, the system requires immediate correction before proceeding.
+    \item \textbf{Data Integration}: The UI Manager collects temporal details and the validated trace, coordinating the Network Manager to send a pre-processed data packet (Fat Client approach).
+    \item \textbf{Backend Enrichment}: The Trip Manager (Trip Service) receives the request via the API Gateway and queries the External Weather Service to integrate historical weather conditions relevant to the trip date.
+    \item \textbf{Two-step Persistence}: The trip is first created in the Trip DB; subsequently, the application manages the submission of feedback (rating, potholes, traffic), which the Trip Manager permanently associates with the trip record.
+\end{itemize}
+
+\newpage
+\textbf{UC6 - Automatic Mode Trip Registration}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{./Images/UC/UC6.png}
+    \caption{Sequence Diagram: UC6 - Automatic Mode Trip Registration}
+    \label{uc6-diagram}
+\end{figure}
+
+The diagram describes the dynamic behavior of the system in automatic mode, the technological core of Best Bike Paths:
+
+\begin{itemize}
+    \item \textbf{Sensor Fusion (Fat Client)}: The Sensor Manager collects raw data from the GPS, accelerometer, and gyroscope; the Trip Tracking Manager processes them locally to detect anomalies (e.g., potholes) and calculate metrics without overloading the server.
+    \item \textbf{Automatic Trigger}: The system starts recording only after the Trip Tracking Manager detects a speed compatible with cycling.
+    \item \textbf{Session Management}: The Trip Tracking Manager monitors the session state, handling "Pause," "Resume," and "Stop" interactions while ensuring temporary local persistence.
+    \item \textbf{Backend Enrichment}: Upon completion, the Network Manager sends the processed data to the Trip Service. The Trip Manager enriches the trip with data from the External Weather Service and saves the final instance in the Trip DB.
+    \item \textbf{User Validation}: Before final persistence, the user can correct pre-filled reports (such as potholes detected by sensors) via the feedback module.
+\end{itemize}
+
+\newpage
+\textbf{UC7 - User's Trip Visualization}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{./Images/UC/UC7.png}
+    \caption{Sequence Diagram: UC7 - User's Trip Visualization}
+    \label{uc7-diagram}
+\end{figure}
+
+The diagram describes the retrieval and visualization of the trip history, highlighting the specialization of the backend microservice:
+
+\begin{itemize}
+    \item \textbf{Auth \& Request}: The UI Manager initiates the retrieval via the Network Manager, which forwards the JWT token to the API Gateway to ensure secure access to personal data.
+    \item \textbf{Historical Retrieval}: The MyTrip Manager (Trip Service) queries the Trip DB to extract the list of trips associated with the user, returned in reverse chronological order.
+    \item \textbf{Detailed Data Delivery}: Upon selecting a trip, the MyTrip Manager retrieves the full record (statistics, calories, weather data, and publishing status) and sends it to the client as a DTO (Data Transfer Object).
+    \item \textbf{UI Rendering}: The UI Manager receives the final data and populates the interface, displaying all recorded information to the user without further heavy processing on the client side.
+\end{itemize}
+
+\newpage
+\textbf{UC8 - Path Publication}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{./Images/UC/UC8.png}
+    \caption{Sequence Diagram: UC8 - Path Publication}
+    \label{uc8-diagram}
+\end{figure}
+
+The diagram illustrates the publication and data anonymization process, highlighting the coordination between microservices:
+
+\begin{itemize}
+    \item \textbf{Privacy Choice}: The UI Manager handles the user's choice; if confirmed, the Trip Service (via its Publication Manager) initiates the publication procedure.
+    \item \textbf{Data Anonymization}: The Path Management Service receives the data, which is immediately processed by the Anonymization Module to remove all personal identifiers before being added to the community dataset.
+    \item \textbf{Map Matching \& Merging}: The Publication Manager within the Path Service executes a Geometric Map Matching algorithm to prevent duplicates. If the path already exists, it updates the statistics (traffic, potholes) using a Weighted Moving Average algorithm to ensure data freshness.
+    \item \textbf{Asynchronous Integration}: Once the Path Service's Geospatial DB is updated, an event is emitted on the Event Bus to asynchronously notify the Search Service of the new update.
+\end{itemize}
+
+\newpage
+\textbf{UC9 - Path Publication from "MyTrips"}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{./Images/UC/UC9.png}
+    \caption{Sequence Diagram: UC9 - Path Publication from "MyTrips"}
+    \label{uc9-diagram}
+\end{figure}
+
+The diagram describes the publication of a private path, highlighting the coordination between microservices and privacy protection:
+
+\begin{itemize}
+    \item \textbf{Status Check \& Discovery}: The MyTrip Manager retrieves trip details from the Trip DB, allowing the UI Manager to enable the publication option only for private content.
+    \item \textbf{Trip State Update}: Upon user confirmation, the Publication Manager (Trip Service) extracts the geographic data and initiates the sharing procedure, preparing the system for external synchronization.
+    \item \textbf{Anonymization \& Integration}: The Path Management Service receives the data, anonymizes it via the Anonymization Module, and uses its own Publication Manager to integrate the path into the public Geospatial DB (utilizing Map Matching and weighted averages).
+    \item \textbf{Asynchronous Consistency}: Once the trip status is updated to "Public," the system emits an event to the Event Bus (Kafka) to notify the Search Service, ensuring the new path is immediately searchable without blocking the user interface.
+\end{itemize}
+
+\newpage
+\textbf{UC10 - Trip Deletion From MyTrips}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{./Images/UC/UC10.png}
+    \caption{Sequence Diagram: UC10 - Trip Deletion From MyTrips}
+    \label{uc10-diagram}
+\end{figure}
+
+The diagram illustrates the removal of a trip and the management of consistency between private and public data:
+
+\begin{itemize}
+    \item \textbf{Inquiry \& Verification}: The MyTrip Manager retrieves metadata from the Trip DB to determine if the trip has an associated public contribution, informing the subsequent deletion logic.
+    \item \textbf{Cascade Deletion}: If the trip is public, the MyTrip Manager requests the Publication Manager (Path Service) to remove the contribution. The system recalculates the weighted averages in the Geospatial DB or deletes the entire path if no other contributions remain.
+    \item \textbf{Event-Driven Update}: In the event of a public path removal or modification, the Path Service sends a message to the Event Bus to update the Search Service indexes, ensuring consistently fresh data in global searches.
+    \item \textbf{Final Cleanup}: Once the public component is handled, the MyTrip Manager permanently deletes the record from the Trip DB and confirms the operation to the Network Manager, allowing the UI Manager to refresh the "MyTrips" list.
+\end{itemize}
+
+\newpage
+\textbf{UC11 - Path Privatization From "MyTrips"}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{./Images/UC/UC11.png}
+    \caption{Sequence Diagram: UC11 - Path Privatization From "MyTrips"}
+    \label{uc11-diagram}
+\end{figure}
+
+The diagram describes the revocation of a path's publication, ensuring consistency between the private profile and community data:
+
+\begin{itemize}
+    \item \textbf{Context Discovery}: The MyTrip Manager retrieves the current status from the Trip DB, allowing the UI Manager to offer the privatization option only for trips that are currently public.
+    \item \textbf{Public Contribution Removal}: Upon request from the Publication Manager (Trip Service), the Publication Manager (Path Service) identifies the contribution in the Geospatial DB and removes its associated data (feedback and metrics). The system recalculates the path averages or deletes it if no other contributions exist.
+    \item \textbf{Real-time Search Update}: Any modification to the community dataset is notified via the Event Bus to the Search Service, which removes or updates the path in global search results.
+    \item \textbf{Local Status Transition}: Once the removal from the community is confirmed, the Publication Manager (Trip Service) permanently updates the trip status to "Private" in the Trip DB and notifies the user via the interface.
+\end{itemize}
+
+\newpage
+\textbf{UC12 - Personal Information Update}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{./Images/UC/UC12.png}
+    \caption{Sequence Diagram: UC12 - Personal Information Update}
+    \label{uc12-diagram}
+\end{figure}
+
+The diagram describes the profile data update flow, separating presentation logic from data persistence:
+
+\begin{itemize}
+    \item \textbf{Data Retrieval}: Upon accessing the "My Account" section, the UI Manager coordinates with the Network Manager to retrieve current data and aggregate statistics from the Profile Manager (Account Service). Data is extracted from the Account DB and presented to the user.
+    \item \textbf{Two-Step Validation}: The system implements double validation. The UI Manager performs a preliminary check on data formatting (local validation). Subsequently, the Profile Manager executes server-side validation to ensure data integrity before persistence.
+    \item \textbf{Security \& Routing}: As with every client-server interaction, the API Gateway validates the session token (JWT) and routes the PATCH request to the relevant microservice.
+    \item \textbf{Atomic Update}: If the data is valid, the Account DB is updated and the system returns the refreshed profile. The UI Manager then updates the display and the user's aggregate statistics, providing a success confirmation message.
+\end{itemize}
+
+\newpage
+\textbf{UC13 - Visualization of Personal Statistics}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{./Images/UC/UC13.png}
+    \caption{Sequence Diagram: UC13 - Visualization of Personal Statistics}
+    \label{uc13-diagram}
+\end{figure}
+
+The diagram describes the process of aggregating and presenting user performance metrics:
+
+\begin{itemize}
+    \item \textbf{Data Aggregation}: The Profile Manager is responsible for calculating aggregate statistics. Upon receiving a request, it queries the Account DB to extract historical activity data (number of trips, total kilometers, calories, speed records, and distance).
+    \item \textbf{Business Logic Layer}: Rather than showing raw data, the Profile Manager performs aggregation operations (e.g., calculating average calories per activity and grouping kilometers by month) to provide meaningful insights to the user.
+    \item \textbf{Efficient Delivery}: The data is packaged into an object and sent through the API Gateway. The Network Manager receives the payload, enabling the UI Manager to render charts or text lists within the "My Account" section.
+    \item \textbf{User Interface}: The UI Manager handles the final formatting, ensuring that monthly kilometers and personal records are displayed in a clear and scannable manner.
+\end{itemize}
+
+
+\subsection{Components interface}
+
+\subsubsection{Account Service API}
+This service manages the entire lifecycle of the user's identity, from creation to deletion, as well as physical profiling and aggregate statistics.
+
+\paragraph{RegisterUser}
+\textbf{Endpoint}: \texttt{/auth/signup}\\
+\textbf{Description}: Registers a new user account in the BBP system.\\
+\textbf{Method}: POST\\
+\textbf{Body Parameters}: email (String), password (String), age (Integer), weight (Float).\\
+\textbf{Return Values}: A JSON object containing the unique User ID and the session token: \texttt{\{ "userId": "uuid-123", "token": "jwt\_token\_string" \}}.\\
+\textbf{Responses}: 201 Created (Success), 400 Bad Request (Invalid data), 409 Conflict (Email already exists).
+
+\paragraph{AuthenticateUser}
+\textbf{Endpoint}: \texttt{/auth/login}\\
+\textbf{Description}: Authenticates the user and provides access credentials for protected resources.\\
+\textbf{Method}: POST\\
+\textbf{Body Parameters}: email (String), password (String).\\
+\textbf{Return Values}: The JWT token for subsequent calls: \texttt{\{ "token": "jwt\_token\_string", "expiresIn": 3600 \}}.\\
+\textbf{Responses}: 200 OK (Success), 401 Unauthorized (Invalid credentials).
+
+\paragraph{GetProfile}
+\textbf{Endpoint Name}: GetProfile\\
+\textbf{Route}: GET \texttt{/account/profile}\\
+\textbf{Description}: Retrieves the authenticated user's personal information along with their aggregated cycling performance metrics.\\
+\textbf{Method}: GET\\
+\textbf{Body Parameters}: None.\\
+\textbf{Return Values}: A JSON object containing identity details and a nested statistics object:
+\begin{verbatim}
+{ 
+  "email": "user@example.com", 
+  "age": 30, 
+  "weight": 75.0,
+  "stats": { 
+    "totalKm": 250.5, 
+    "caloriesBurned": 4500, 
+    "longestTrip": 42.0,
+    "maxSpeed": 35.5
+  } 
+}
+\end{verbatim}
+\textbf{Responses}: 200 OK: Profile and statistics successfully retrieved. 401 Unauthorized: Session token is invalid or expired.
+
+\paragraph{UpdateProfile}
+\textbf{Endpoint Name}: UpdateProfile\\
+\textbf{Route}: PUT \texttt{/account/profile}\\
+\textbf{Description}: Replaces the user's current profile data (age, weight, and system preferences) with new values.\\
+\textbf{Method}: PUT\\
+\textbf{Body Parameters}: Requires the full profile data set for replacement: age (Int), weight (Float), preferences (Object).\\
+\textbf{Return Values}: The updated profile object to allow the Fat Client to sync its local state:
+\begin{verbatim}
+{ 
+  "status": "success",
+  "updatedData": {
+    "age": 31,
+    "weight": 72.5,
+    "preferences": { "unit": "km", "privacyDefault": "private" }
+  }
+}
+\end{verbatim}
+\textbf{Responses}: 200 OK: Profile successfully updated. 400 Bad Request: Invalid data format or missing mandatory fields. 401 Unauthorized: Session token is invalid.
+
+\paragraph{DeleteAccount}
+\textbf{Endpoint}: \texttt{/account}\\
+\textbf{Description}: Permanently deletes the user and all associated data in compliance with GDPR.\\
+\textbf{Method}: DELETE\\
+\textbf{Body Parameters}: None.\\
+\textbf{Return Values}: Confirmation message: \texttt{\{ "message": "Account successfully deleted", "deletionDate": "2026-01-04" \}}.\\
+\textbf{Responses}: 200 OK, 404 Not Found.
+
+\subsubsection{Trip Service API}
+Manages the registration of private trips (manual or automatic) and controls their visibility.
+
+\paragraph{CreateManualTrip}
+\textbf{Endpoint}: \texttt{/trips/manual}\\
+\textbf{Description}: Registers a trip manually traced by the user on the map.\\
+\textbf{Method}: POST\\
+\textbf{Body Parameters}: route (GeoJSON LineString), duration (Integer/seconds), date (ISO 8601).\\
+\textbf{Return Values}: Storage confirmation: \texttt{\{ "tripId": "trip-uuid-456", "status": "stored" \}}.\\
+\textbf{Responses}: 201 Created, 400 Bad Request.
+
+\paragraph{CreateAutomaticTrip}
+\textbf{Endpoint}: \texttt{/trips/automatic}\\
+\textbf{Description}: Synchronizes data collected automatically during the activity (GPS and sensors).\\
+\textbf{Method}: POST\\
+\textbf{Body Parameters}: gpsPath (LineString), sensorData (Array of accelerations/impacts), timestampStart, timestampEnd.\\
+\textbf{Return Values}: Analyzed trip summary: \texttt{\{ "tripId": "trip-uuid-789", "distanceKm": 15.4, "anomaliesDetected": 3 \}}.\\
+\textbf{Responses}: 201 Created, 500 Server Error.
+
+\paragraph{GetUserTripHistory}
+\textbf{Endpoint}: \texttt{/trips/user}\\
+\textbf{Description}: Returns a chronological list of trips performed by the user.\\
+\textbf{Method}: GET\\
+\textbf{Body Parameters}: None.\\
+\textbf{Return Values}: An array of trip objects: \texttt{[\{ "tripId": "trip-uuid-789", "date": "2026-01-04T10:00:00Z", "isPublic": false, "distance": 10.2 \}]}.\\
+\textbf{Responses}: 200 OK, 204 No Content (No trips found).
+
+\paragraph{UpdateTripPrivacy}
+\textbf{Endpoint}: \texttt{/trips/\{id\}/set-privacy}\\
+\textbf{Description}: Changes the status of a trip (from public to private or vice-versa) via an explicit action.\\
+\textbf{Method}: POST\\
+\textbf{Body Parameters}: privacyStatus (String: "PUBLIC" or "PRIVATE").\\
+\textbf{Return Values}: Updated status: \texttt{\{ "tripId": "trip-uuid-789", "currentStatus": "PRIVATE", "updatedAt": "2026-01-04T10:00:00Z" \}}.\\
+\textbf{Responses}: 200 OK, 403 Forbidden (Ownership not verified).
+
+\paragraph{DeleteTrip}
+\textbf{Endpoint Name}: DeleteTrip\\
+\textbf{Route}: DELETE \texttt{/trips/\{id\}}\\
+\textbf{Description}: Permanently removes a specific private trip from the user's history. If the trip was previously published, this action also triggers the removal of its contribution from the community path data.\\
+\textbf{Method}: DELETE\\
+\textbf{Body Parameters}: None.\\
+\textbf{Return Values}: A confirmation message and the ID of the removed resource:
+\begin{verbatim}
+{ 
+  "message": "Trip successfully deleted", 
+  "tripId": "trip-uuid-123",
+  "communitySync": "completed"
+}
+\end{verbatim}
+\textbf{Responses}: 200 OK: The trip and its related contributions were successfully removed. 401 Unauthorized: Session token is invalid or expired. 403 Forbidden: The user does not have permission to delete this specific trip (ownership check failed). 404 Not Found: No trip found with the provided ID.
+
+\subsubsection{Path \& Search Service API}
+These APIs are used to interact with the community dataset of "verified" and anonymized paths.
+
+\paragraph{SearchNearByPaths}
+\textbf{Endpoint}: \texttt{/search/paths}\\
+\textbf{Description}: Searches for suggested cycling paths nearby.\\
+\textbf{Method}: GET (Parameters via Query String)\\
+\textbf{Query Parameters}: lat, lon, radius.\\
+\textbf{Return Values}: List of paths with practicability scores: \texttt{[\{ "pathId": "path-001", "overallScore": 4.8, "geometry": "..." \}]}.\\
+\textbf{Responses}: 200 OK, 404 Not Found.
+
+\paragraph{PublishTripToPath}
+\textbf{Endpoint}: \texttt{/trips/\{id\}/publish}\\
+\textbf{Description}: Transforms a private trip into a public community contribution.\\
+\textbf{Method}: POST\\
+\textbf{Body Parameters}: None (uses data from the existing trip).\\
+\textbf{Return Values}: Reference to the new or updated public path: \texttt{\{ "pathId": "path-uuid-999", "anonymized": true \}}.\\
+\textbf{Responses}: 200 OK, 409 Conflict (Path already published).
+
+\paragraph{SubmitPathFeedback}
+\textbf{Endpoint}: \texttt{/paths/\{id\}/feedback}\\
+\textbf{Description}: Allows users to submit manual ratings or reports on a searched path.\\
+\textbf{Method}: POST\\
+\textbf{Body Parameters}: rating (Integer 1-5), potholeLevel (Enum), trafficLevel (Enum), comments (String).\\
+\textbf{Return Values}: Feedback receipt confirmation: \texttt{\{ "feedbackId": "fb-uuid-111", "status": "processed" \}}.\\
+\textbf{Responses}: 200 OK, 400 Bad Request.
+
+\paragraph{GetPathDetails}
+\textbf{Endpoint Name}: GetPathDetails\\
+\textbf{Route}: GET \texttt{/search/paths/\{id\}}\\
+\textbf{Description}: Retrieves comprehensive details for a specific community path, including its full geographical geometry (LineString), aggregate safety scores, and crowd-sourced metrics regarding road conditions such as traffic levels and pothole presence.\\
+\textbf{Method}: GET\\
+\textbf{Body Parameters}: None.\\
+\textbf{Return Values}: A JSON object containing the path's identity, geometry, and calculated community statistics:
+\begin{verbatim}
+{
+  "pathId": "path-uuid-999",
+  "geometry": {
+    "type": "LineString",
+    "coordinates": [[9.18, 45.46], [9.19, 45.47]]
+  },
+  "metadata": {
+    "name": "Naviglio Grande Segment",
+    "distance": 5.2,
+    "overallScore": 4.7
+  },
+  "communityMetrics": {
+    "potholeSeverity": "Few",
+    "trafficDensity": "Medium",
+    "popularityIndex": 85
+  }
+}
+\end{verbatim}
+\textbf{Responses}: 200 OK: Path details successfully retrieved. 401 Unauthorized: Session token is invalid or expired. 404 Not Found: No community path found with the provided ID.
+
+\subsubsection{Mapping UseCases \& Endpoint}
+The following table maps each Use Case to its corresponding API endpoint:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Use Case} & \textbf{Endpoint Name} & \textbf{Method \& Route} \\
+\hline
+UC1 & RegisterUser & POST \texttt{/auth/signup} \\
+\hline
+UC2 & AuthenticateUser & POST \texttt{/auth/login} \\
+\hline
+UC3 & SearchNearbyPaths & GET \texttt{/search/paths} \\
+\hline
+UC4 & GetPathDetails & GET \texttt{/search/paths/\{id\}} \\
+\hline
+UC5 & CreateManualTrip & POST \texttt{/trips/manual} \\
+\hline
+UC6 & CreateAutomaticTrip & POST \texttt{/trips/automatic} \\
+\hline
+UC7 & GetUserTripHistory & GET \texttt{/trips/user} \\
+\hline
+UC8/UC9 & PublishTripToPath & POST \texttt{/trips/\{id\}/publish} \\
+\hline
+UC10 & DeleteTrip & DELETE \texttt{/trips/\{id\}} \\
+\hline
+UC11 & UpdateTripPrivacy & POST \texttt{/trips/\{id\}/set-privacy} \\
+\hline
+UC12 & UpdateProfile & PUT \texttt{/account/profile} \\
+\hline
+UC13 & GetProfile & GET \texttt{/account/profile} \\
+\hline
+UC14 & DeleteAccount & DELETE \texttt{/account} \\
+\hline
+\end{tabular}
+\caption{Mapping between Use Cases and API Endpoints}
+\label{tab:usecase-endpoint-mapping}
+\end{table}
+
+\subsection{Architectural Styles and Design Patterns}
+The architecture of the Best Bike Paths (BBP) system has been defined following a modular and distributed approach, oriented toward meeting stringent requirements for scalability, maintainability, and resilience. The primary design choices adopted are analyzed below.
+
+\textbf{Client-Server and 2-Tier Architecture}
+
+The BBP system is built upon a 2-Tier Client-Server architecture, designed to strictly decouple data acquisition and user interface responsibilities from business logic and persistence.
+
+\textbf{Tier 1: Presentation (Client)}: Implemented as a native mobile application. This choice is driven by the requirement to interface directly with device components such as GPS, accelerometer, and gyroscope to ensure accurate, real-time data collection. Utilizing native technologies allows for efficient power management and multitasking, ensuring that trip recording remains active even when the application is running in the background.
+
+\textbf{Tier 2: Business Logic \& Data Management (Backend)}: This tier resides entirely in the cloud and is responsible for data orchestration, complex analytical processing, and cross-user coordination. By isolating this into a distinct tier, analysis algorithms or security logic can be updated centrally without requiring a new release of the mobile application for every server-side change.
+
+\textbf{Microservices Architectural Style}
+
+The fundamental choice is a microservices architectural style, which involves decomposing the application into a set of autonomous and specialized services. Each microservice is responsible for a single Bounded Context (Account, Trip and Path, Search), operating as an independent entity with its own business logic and database.
+
+This approach was preferred over a monolithic structure to enable granular scalability: the system can allocate additional resources exclusively to services subject to load peaks (such as path searching), thereby optimizing infrastructure costs and reducing the risk of a single point of failure.
+
+\textbf{Fat Client}
+
+The architecture adopts the Fat Client pattern, delegating high-frequency data processing logic (GPS, accelerometer, and gyroscope) directly to the mobile device. Instead of transmitting raw data to the backend, the client acts as an Edge Computing unit, performing local filtering, map-matching on cartography, and road surface irregularity analysis during automatic recording.
+
+This choice distributes the computational load across thousands of peripheral devices, ensuring system scalability and avoiding bottlenecks in central microservices. Furthermore, this pattern ensures strong resilience.
+
+\textbf{API Gateway Pattern}
+
+To manage the complexity arising from service distribution, the architecture implements an API Gateway as the single point of entry for clients. This component plays a crucial role in request mediation, handling intelligent routing, load balancing, and SSL termination.
+
+Additionally, it centralizes security mechanisms through JWT token validation, ensuring that only authenticated requests reach the internal microservices. This abstraction allows the "Fat Client" to interact with a single, coherent interface, remaining agnostic to the dynamic topology of the backend.
+
+\textbf{Event-Driven Asynchronous Communication}
+
+To maximize system decoupling and responsiveness, communication between services that is not strictly tied to an immediate response occurs via an Event-Driven paradigm based on Publish-Subscribe. Using a Message Broker (such as Apache Kafka), services exchange information by publishing and subscribing to events.
+
+This pattern is essential for managing heavy operations, such as aggregating geospatial data after a trip is published; the system ensures eventual consistency while allowing the involved services to operate asynchronously, significantly improving overall throughput.
+
+\textbf{Polyglot Persistence and Database per Service}
+
+Following the "Database per Service" principle, each microservice independently manages its own data persistence. This choice ensures loose coupling between modules and allows for the adoption of specialized storage technologies (Polyglot Persistence).
+
+For example, the Path Service can utilize databases with spatial extensions for complex geographic queries, while the Account Service can opt for solutions optimized for rapid profile retrieval. This data independence is fundamental to ensuring the integrity and scalability of individual application domains.
+
+\textbf{Resilience through Circuit Breaker}
+
+Given the distributed nature of the architecture, the management of partial failures is handled by the Circuit Breaker pattern. Integrated within the communication flow between services, this mechanism prevents cascading failures.
+
+If a service (for example, the Path Service) exhibits excessive response times or systematic errors, the circuit is "opened," temporarily halting the sending of new requests. This allows the degraded service time to recover and protects the global stability of the system by providing users with predefined fallback responses instead of indefinite wait times.
+
+\subsection{Other design decisions}
+
+\textbf{Stateless Authentication with JWT and OAuth2}
+
+The system adopts a security model based on Token-based Authentication, utilizing the JSON Web Token (JWT) standard. Unlike traditional server-side sessions, this approach is inherently stateless, aligning perfectly with the scalability requirements of microservices. Once the user is authenticated by the dedicated service via the AuthenticateUser endpoint, a digitally signed token is generated containing the user's identity and permissions (claims).
+
+With JWTs, each microservice can independently verify the token's validity using the authentication service's public key without making additional database calls, drastically reducing latency.
+
+\textbf{Service Discovery and Dynamic Routing}
+
+In a highly scalable environment where service instances can be created or destroyed dynamically, the architecture adopts a Service Discovery system. Upon startup, each microservice registers its network location in a central Service Registry. The API Gateway constantly queries this registry to resolve the actual addresses of available instances.
+
+This design choice enables automated and dynamic management of the network topology, facilitating Continuous Deployment and the updating of individual modules without service interruptions.
+

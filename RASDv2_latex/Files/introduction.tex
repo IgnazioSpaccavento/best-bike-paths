@@ -1,0 +1,112 @@
+\subsection{Purpose}
+The increasing popularity of cycling has created a demand for safer, more reliable route planning that goes beyond simple navigation. Cyclists often struggle to identify paths that offer optimal riding conditions, free from heavy traffic or physical obstacles like potholes. Furthermore, obtaining up-to-date information regarding the specific status of a road surface or its suitability for biking is often difficult with standard mapping tools.
+
+The purpose of Best Bike Paths (BBP) is to provide a collaborative environment where the cycling community can build, maintain, and browse a comprehensive inventory of bike paths. The system aims to leverage the collective activity of its users using manual or automated reporting, to accurately monitor road conditions.
+
+BBP allows registered users to closely monitor their cycling activities, track their performance over time, and clearly observe their progress and improvements, while enabling any user to visualize the most effective routes based on a calculated ``path score.'' By aggregating crowdsourced data, validating it through consensus and freshness mechanisms, and enriching it with meteorological information, BBP intends to foster a transparent and safe cycling ecosystem. Users should be able to rely on the system not just for directions, but for a qualitative assessment of their journey, ensuring that the chosen path is compatible with the safety and speed requirements of a bike.
+
+\subsubsection{Goals}
+\begin{itemize}
+    \item [\textbf{G1:}] Users want to track their cycling activities automatically during a ride.
+    \item [\textbf{G2:}] Users want to register a cycling activity after they have finished a ride.
+    \item [\textbf{G3:}] Users want assistance in finding new cycling paths that best satisfy their needs.
+    \item [\textbf{G4:}] Users want to be aware of the practicability and conditions of known paths.
+    \item [\textbf{G5:}] Users want to view the history of their past cycling activities.
+    \item [\textbf{G6:}] Users want to keep track of the personal statistics and progress over time
+\end{itemize}
+
+\subsection{Scope}
+The Best Bike Paths (BBP) system enables the creation and maintenance of a collaborative inventory of bike paths by connecting cyclists who contribute data with users seeking reliable route information. Registered users can track their own trips to monitor performance and, if they wish, contribute to the shared knowledge—either by manually entering information about a path and its condition or by allowing the system to automatically collect GPS and sensor data from their device during the ride. In the latter case, any detected obstacles or irregularities must always be confirmed before being published. 
+
+When available, BBP can enrich the collected data with meteorological information from an external service. All users, including unregistered ones, can request a route between two points and view the available options on a map, ranked according to a score that combines path quality and routing efficiency. The system also merges contributions from different users, evaluating the freshness and consistency of reports to ensure the reliability of the information.
+
+\subsubsection{World Phenomena}
+\begin{description}[leftmargin=3.5em, labelwidth=3em, labelsep=0.5em, align=left]
+    \item [\textbf{WP1:}] Users take a trip by bike.
+    \item [\textbf{WP2:}] Accelerometers, GPS, and gyroscopes record data during a ride.
+    \item [\textbf{WP3:}] During a ride, the user encounters obstacles along the way.
+    %modificato, mi sembra più chiaro, prima era così: The user measures the duration of their cycling trips with an external device
+    \item [\textbf{WP4:}] The user possesses information about a completed cycling trip that was not automatically recorded by the system.
+    \item [\textbf{WP5:}] The user takes a break during a cycling trip.
+    \item [\textbf{WP6:}] Different users travel on the same bike paths.
+\end{description}
+
+\subsubsection{Shared Phenomena}
+
+
+
+
+\paragraph*{World Controlled}
+
+\begin{description}[leftmargin=3.5em, labelwidth=3em, labelsep=0.5em, align=left]
+
+ \item [\textbf{SP1:}] The External Weather Service provides meteorological information to the system.
+    \item [\textbf{SP2:}] The user enters personal information into the system.
+    \item [\textbf{SP3:}] The user SP2publishes a path in the system.
+    \item [\textbf{SP4:}] The user specifies an origin and a destination for their trip.
+    \item [\textbf{SP5:}] The user enters information about the trip manually.
+    \item [\textbf{SP6:}] The user modifies or updates the information automatically acquired by the system.
+    \item [\textbf{SP7:}] The user provides feedback about paths to the system. 
+\end{description} 
+   
+
+\paragraph*{Machine Controlled}
+\begin{description}[leftmargin=3.5em, labelwidth=3em, labelsep=0.5em, align=left]
+    \item [\textbf{SP8:}] The system provides information about the ride at the end of an automatic tracking session.
+    \item [\textbf{SP9:}] The system provides to the user his updated personal cycling statistics
+    \item [\textbf{SP10:}] The system shows a dynamic map with the user's current position during a trip in the automatic mode
+\end{description}
+
+\subsection{Definitions, Acronyms, Abbreviations}
+
+\subsubsection{Definitions}
+\begin{description}
+    \item[Path:] The set of roads traveled by users during a trip from an origin to a destination.
+    \item[Trip:] A path made, completed with performance statistics and evaluated according to the user experience.
+    \item[Personal information:] All the information inserted by the user during the registration phase
+    \item[Explore:] The research phase in which the user inserts a possible initial and ending point of a potential trip.
+    \item[Feedback:] Personal evaluation assigned by a user to a path, including a score from 1 to 5 and a qualitative scale for road traffic, foot traffic, and potholes.
+    \item[Rating:] The total score from 1 to 5 assigned to a path, calculated as the weighted average of feedbacks based on their freshness.
+    \item[Freshness:] The temporal relevance of a feedback; more recent evaluations have a higher impact on the path's rating.
+    \item[Non Active User:] A user who has registered but has not yet activated their account via the confirmation email.
+    \item[Score:] It is a metric used to evaluate path quality, calculated by the system based on user reviews and their respective freshness.
+\end{description}
+
+\subsubsection{Acronyms}
+\begin{description}
+    \item[BBP:] Best Bike Paths
+    \item[API:] Application Programming Interface.
+    \item[RASD:] Requirements Analysis and Specification Document.
+    \item[UI:] User Interface.
+\end{description}
+
+\subsubsection{Abbreviations}
+\begin{itemize}
+    \item \textbf{G:} Goal
+    \item \textbf{WP:} World Phenomena
+    \item \textbf{SP:} Shared Phenomena
+    \item \textbf{R:} Requirement.
+    \item \textbf{UC:} Use Case.
+    \item \textbf{D:} Domain Assumption.
+\end{itemize}
+
+\subsection{Reference Documents}
+The assignment for this document and all the information included refer to the following documentation:
+\begin{itemize}
+    \item The specification for the 2025/26 Requirement Engineering and Design Project for the Software Engineering II course.
+    \item The slides on the WeBeep page of the Software Engineering II course.
+    \item Alloy Analyzer \cite{dice:models:repo}: used for formal verification.
+    \item PlantUML \cite{plantuml}: used for UML diagram modeling.
+    \item Lovable \cite{lovable2024}: used for UI prototype generation.
+    \item Google Docs \cite{googledocs}: used for collaborative writing.
+\end{itemize}
+
+\subsection{Document Structure}
+\begin{itemize}
+    \item \textbf{Introduction:} A brief description of the project that follows from the analysis of the specification provided, highlighting the goals of the product and its scope.
+    \item \textbf{Overall Description:} A more detailed description of the product that comprehends real-world scenarios and analyses the system from a technical point of view.
+    \item \textbf{Specific Requirements:} A detailed list of all the requirements needed in order to satisfy the goals, and their relationship with domain assumptions.
+    \item \textbf{Formal analysis using Alloy:} A formal description of a portion of real-world phenomena analyzed through Alloy in order to highlight inconsistencies between assumptions and phenomena previously modeled.
+    \item \textbf{Effort spent:} The time spent by each member of the group to contribute to the realization of this document.
+    \item \textbf{References:} References to documents or tools used for writing this document.
+\end{itemize}

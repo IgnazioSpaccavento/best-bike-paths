@@ -1,0 +1,74 @@
+\subsection{Purpouse}
+
+The increasing popularity of cycling has created a demand for safer, more reliable route planning that goes beyond simple navigation. Cyclists often struggle to identify paths that offer optimal riding conditions, free from heavy traffic or physical obstacles like potholes. Furthermore, obtaining up-to-date information regarding the specific status of a road surface or its suitability for biking is often difficult with standard mapping tools.
+
+The purpose of Best Bike Paths (BBP) is to provide a collaborative environment where the cycling community can build, maintain, and browse a comprehensive inventory of bike paths. The system aims to leverage the collective activity of its users using manual or automated reporting, to accurately monitor road conditions.
+
+BBP allows registered users to closely monitor their cycling activities, track their performance over time, and clearly observe their progress and improvements, while enabling any user to visualize the most effective routes based on a calculated ``path score.'' By aggregating crowdsourced data, validating it through consensus and freshness mechanisms, and enriching it with meteorological information, BBP intends to foster a transparent and safe cycling ecosystem. Users should be able to rely on the system not just for directions, but for a qualitative assessment of their journey, ensuring that the chosen path is compatible with the safety and speed requirements of a bike.
+
+\subsection{Scope}
+
+The Best Bike Paths platform is a comprehensive mobile app designed to assist cyclists in planning safe, reliable routes and monitoring road conditions. The system transcends traditional navigation by creating a collaborative environment where the community actively builds and maintains an inventory of bike paths. By leveraging crowdsourced data, the application calculates a dynamic "path score" for routes, allowing users to avoid hazards such as potholes or heavy traffic, while also enabling registered users to track their cycling performance and physical progress over time.
+This document aims to outline the key architectural decisions behind the design and implementation of the BBP platform. Given the necessity for cyclists to access navigation and reporting features while on the move, a mobile application was chosen as user interface.
+The complexity of processing geospatial data, combined with the distinct functionalities provided, led to the choice of a microservices architecture. This architectural style was selected to offer scalability, particularly for handling high volumes of concurrent location updates, and modularity. Each microservice operates independently, allowing for clear separation of responsibilities and targeted scaling based on system load.
+From a deployment perspective, the system adopts a Client Server architecture based on two tiers. The Presentation Tier consists of the mobile application used by cyclists and it is structured as “fat Client”,  dealing not only with the user interface, but also with some calculation on raw data. The Business Logic Tier hosts the ecosystem of microservices that execute the core application logic, including the calculation of path scores and the map matching of the paths, and the data storing, with different databases for each microservice.
+To manage interactions between microservices, the platform uses a combination of communication patterns tailored to specific functional needs. For asynchronous interactions, an event-driven communication model is employed, while for functionalities that require immediate feedback, synchronous communication mechanisms are used. This is essential for scenarios where the mobile client must wait for a definitive response from the backend before proceeding. The combination of event-driven and synchronous communication ensures that BBP remains responsive during navigation while robustly handling data-intensive background tasks.
+Various architectural patterns are utilized to ensure efficient communication and structure. The BBP microservices expose RESTful APIs, enabling the presentation tier to interact seamlessly with the backend. 
+All these architectural choices are mentioned here to provide an overview of the system; they will be detailed and analyzed in the subsequent sections of this document.
+
+
+\subsection{Definitions, Acronyms, Abbreviations}
+
+\subsubsection{Definitions}
+\begin{description}
+    \item[Path:] The set of roads traveled by users during a trip from an origin to a destination.
+    \item[Trip:] A path made, completed with performance statistics and evaluated according to the user experience.
+    \item[Personal information:] All the information inserted by the user during the registration phase
+    \item[Explore:] The research phase in which the user inserts a possible initial and ending point of a potential trip.
+    \item[Feedback:] Personal evaluation assigned by a user to a path, including a score from 1 to 5 and a qualitative scale for road traffic, foot traffic, and potholes.
+    \item[Rating:] The total score from 1 to 5 assigned to a path, calculated as the weighted average of feedbacks based on their freshness.
+    \item[Freshness:] The temporal relevance of a feedback; more recent evaluations have a higher impact on the path's rating.
+    \item[Non Active User:] A user who has registered but has not yet activated their account via the confirmation email.
+    \item[Score:] It is a metric used to evaluate path quality, calculated by the system based on user reviews and their respective freshness.
+\end{description}
+
+\subsubsection{Acronyms}
+\begin{description}
+    \item[BBP:] Best Bike Paths
+    \item[API:] Application Programming Interface.
+    \item[RASD:] Requirements Analysis and Specification Document.
+    \item[UI:] User Interface.
+\end{description}
+
+\subsubsection{Abbreviations}
+\begin{itemize}
+    \item \textbf{G:} Goal
+    \item \textbf{WP:} World Phenomena
+    \item \textbf{SP:} Shared Phenomena
+    \item \textbf{R:} Requirement.
+    \item \textbf{UC:} Use Case.
+    \item \textbf{D:} Domain Assumption.
+\end{itemize}
+
+\subsection{Reference Documents}
+The assignment for this document and all the information included refer to the following documentation:
+\begin{itemize}
+    \item The specification for the 2025/26 Requirement Engineering and Design Project for the Software Engineering II course.
+    \item The slides on the WeBeep page of the Software Engineering II course.
+    \item PlantUML \cite{plantuml}: used for UML diagram modeling.
+    \item Lovable \cite{lovable2024}: used for UI prototype generation.
+    \item Google Docs \cite{googledocs}: used for collaborative writing.
+\end{itemize}
+
+
+\subsection{Document Structure}
+The structure of this Design Document follows six main sections:
+\begin{itemize}
+    \item \textbf{Introduction:} Provides a general overview of the Best Bike Paths (BBP) system, outlining its purpose and its scope within the cycling community. It describes the design as a whole, highlighting key definitions, acronyms, and references to related documents, ensuring a clear understanding of the project's context.
+    \item \textbf{Architectural Design:} Provides a high-level overview of how system responsibilities are distributed across the Presentation and Business Logic tiers. It identifies the specific microservices and components and describes how they collaborate to achieve functionality.
+    \item \textbf{User Interface Design:}  Illustrates the visual design and user experience of the system, focusing on the layout of the mobile application for cyclists, including relevant UX flowcharts.
+    \item \textbf{ Requirements Traceability:} Provides a cross-reference that connects the architectural components defined in this document to the functional requirements specified in the Requirements Analysis and Specification Document (RASD). 
+    \item \textbf{Implementation, Integration, and Test Plan:} Details the strategy and sequence for deploying the system's sub-components. It identifies the order in which microservices are implemented and integrated and specifies the testing methodologies used to verify system integrity and performance.
+    \item \textbf{Effort spent:} The time spent by each member of the group to contribute to the realization of this document.
+    \item \textbf{References:} References to documents or tools used for writing this document.
+\end{itemize}

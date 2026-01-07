@@ -1,0 +1,88 @@
+\documentclass [11pt,twoside]{article}
+\input{commandsFile}
+\raggedbottom
+\begin{document}
+
+
+
+\begin{titlepage}
+    \centering
+    
+    \vspace{4cm}
+    
+    % Titolo principale
+    {\Huge \textbf{Design Document}} \\
+    \vspace{1cm}
+    {\Large \textbf{Best Bike Paths}} \\
+    
+    \vspace{1.5cm}
+    
+    % Autori
+    {\Large Ignazio Spaccavento, Nicola Attanasio, Christian Miele} \\
+    
+    \vspace{1cm}
+    
+    % Data
+    {\Large February 2, 2026}
+    
+    \vfill
+    
+    % Logo e Nome Università
+    % Nota: assicurati di avere il file del logo nella stessa cartella (es: logo_polimi.png)
+    \includegraphics[width=0.3\textwidth]{Example+Of+Latex+Doc/Images/logo_polimi.png} \\ 
+    \vspace{0.5cm}
+    
+\end{titlepage}
+
+
+\newpage
+\tableofcontents
+\newpage
+
+%------------------------------------------------------------------------------------------------------------------------------------------------
+\clearpage
+{\color{Black}{\section{Introduction}}}
+\label{sect:introduction}
+\input{Files/1-Introduction}
+
+%------------------------------------------------------------------------------------------------------------------------------------------------
+\clearpage
+{\color{Black}{\section{Architectural Design}}
+\label{sect:architecturalDesign}
+\input{Files/2-ArchitecturalDesign}
+
+%------------------------------------------------------------------------------------------------------------------------------------------------
+\clearpage
+{\color{Black}{\section{User Interface Design}}}
+\label{sect:uidesign}
+\input{Files/3-UIDesign}
+
+%------------------------------------------------------------------------------------------------------------------------------------------------
+\clearpage
+{\color{Black}{\section{Requirements Traceability}}}
+\label{sect:requtrac}
+\input{Files/4-RequirementsTraceability}
+
+%------------------------------------------------------------------------------------------------------------------------------------------------
+\clearpage
+{\color{Black}{\section{Implementation, Integration
+and Test plan}}}
+\label{sect:effort}
+\input{Files/5-ImplementationIntegration}
+
+
+%------------------------------------------------------------------------------------------------------------------------------------------------
+\clearpage
+{\color{Black}{\section{Effort Spent}}}
+\label{sect:effort}
+\input{Files/6-Effort}
+
+
+%------------------------------------------------------------------------------------------------------------------------------------------------
+\clearpage
+\addcontentsline{toc}{section}{References}
+\bibliographystyle{plain}
+\bibliography{main}
+
+\end{document}
+\end{document}

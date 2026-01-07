@@ -1,0 +1,201 @@
+
+
+\subsection{Overview}
+This chapter describes the strategy adopted for the implementation, integration, and testing of the Best Bike Paths (BBP) platform. The objective is to illustrate how the system functionalities are incrementally developed, how the different software components are progressively integrated, and how the complete system is validated to ensure correctness, reliability, and scalability.
+The BBP platform is based on a mobile client and a microservices-oriented backend architecture. This design enables the decomposition of the system into modular and loosely coupled elements, supporting parallel development activities and facilitating incremental growth of the platform.
+The chapter is organized into three main parts:
+
+\begin{enumerate}
+\item Section 5.2 (Implementation Plan) focuses on the identification and development of the main platform features. In particular, Section 5.2.1 (Feature Identification) presents the core functionalities derived from the primary use cases described in the RASD, while Section 5.2.2 (Implementation Strategy) outlines the adopted development approach.
+
+\item Section 5.3 (Integration Plan) describes how the implemented features are realized through the progressive integration of frontend and backend components.
+
+\item Section 5.4 (Test Plan) outlines the approach adopted to validate the BBP platform, describing unit testing activities, feature-level integration testing, and system-level testing. 
+\end{enumerate}
+
+\subsection{Implementation Plan}
+
+\subsubsection{Features Identification}
+For the development of the Best Bike Paths (BBP) platform, a set of core features has been identified based on the primary use cases described in Section 3.2.3 of the RASD. Each feature represents a user-visible functionality that contributes to the overall user experience of the application.
+
+\paragraph{User account creation and authentication features (UC1, UC2)}~
+\\
+This feature enables users to register and access the BBP platform. Unregistered users can create a new account by providing the required personal information, while registered users can authenticate using their credentials. Once logged in, users gain access to functionalities reserved to authenticated users, such as trip registration and profile management.
+
+\paragraph{Search and Visualization of Paths Features (UC3, UC4)}~
+\\
+This feature allows both registered and unregistered users to explore available bike paths. Users can search for paths by specifying starting points and preferences, and the system provides a list of paths matching the selected criteria. The retrieved paths can then be visualized on the map, allowing users to inspect their characteristics, such as overall score, presence of potholes, traffic level, and community feedback.
+
+\paragraph{Manual Trip Registration Features (UC5)}~
+\\
+This feature enables authenticated users to manually register a trip. Users can draw the traveled path on the map, verify its correspondence with the actual route, and provide information about the trip through a dedicated form. The trip is then stored in the system together with the associated feedback.
+
+\paragraph{Automatic Trip Registration Features (UC6)}~
+\\
+This feature allows authenticated users to register a trip using the automatic mode. The system supports real-time tracking of the trip by collecting data from the device sensors while the user is riding. During the trip, users can pause, resume, and stop the recording. At the end of the ride, users are presented with a pre-filled form that can be reviewed and modified before confirming the trip registration.
+
+\paragraph{Trip Management and Visualization Features (UC7)}~
+\\
+This feature enables users to access the “My Trips” section, where they can view the list of trips previously registered. Users can inspect detailed information for each trip, including the traveled path, trip statistics, and visibility status.
+
+\paragraph{Path Publication and Privacy Management Features (UC8, UC9, UC11)}~
+\\
+This feature allows users to manage the visibility of the paths associated with their trips. After registering a trip, users can choose to publish the path, making it available to the community, or keep it private. Users can also change the visibility of a path at any time from the “My Trips” section. This feature supports both community data sharing and user privacy.
+
+\paragraph{Trip Deletion Features (UC10)}~
+\\
+This feature allows users to permanently delete a previously registered trip from the “My Trips” section. When a trip is deleted, it is removed from the user’s personal history and, if the status of the trip was public, its contribution to the community data is also removed.
+
+\paragraph{Profile and Personal Information Management Features (UC12, UC13)}~
+\\
+This feature enables users to access and manage their personal profile information. Users can view and update their personal data through the “My Account” section. In addition, users can visualize personal statistics related to their cycling activity, providing insights into their usage of the platform.
+
+\subsubsection{Implementation Strategy}
+The development of Best Bike Paths (BBP) follows an incremental, feature-driven approach; for this reason, features are implemented according to functional dependencies and increasing complexity.
+Since BBP does not rely on preloaded public path data, community related features, for example search over public paths, are implemented only after the system is able to generate public paths through trip creation and publication.
+The planned implementation order is the following:
+
+\begin{enumerate}
+\item \textbf{User Account creation and Authentication Features}~
+\\
+User Account creation and Authentication Features are implemented first, since user identity and authentication are prerequisites for all functionalities reserved to registered users.
+
+\item \textbf{Manual Trip Registration Features}~
+\\
+Manual Trip Registration Features are implemented next, providing the first complete workflow for creating a trip and store it. This feature introduces the manual path tracing functionality and the storage of a trip with the feedback provided by the user. Manual registration is prioritized because it enables early validation of the creation of the trip with lower complexity than the automatic registration, that includes retrieving data from the sensors.
+
+\item \textbf{Trip Management and Visualization Features}~
+\\
+Trip Management and Visualization Features follow, as they depend on the presence of stored trips and allow users to retrieve and inspect previously created trips. This step is essential to validate trip persistence and the correctness of the manual trip registration.
+
+\item \textbf{Path Publication and Privacy Management Features}~
+\\
+Path Publication and Privacy Management Features are implemented after trip creation and visualization, since publication operates on existing trips and the user has to access his trips to change their visibility. This step is also necessary to populate the public path database, which is required by the search for a path functionality.
+
+\item \textbf{Search and Visualization of Paths Features}~
+\\
+Search and Visualization of Paths Features are implemented only once published paths exist in the systems. Without pre-loaded data, implementing search earlier would not be testable, as the system would have no public paths to retrieve and visualize.
+
+\item \textbf{Automatic Trip Registration Features}~
+\\
+Automatic Trip Registration Features are implemented after the manual workflow is validated, as they introduce higher complexity on the client side due to sensor acquisition and trip session management. These features reuse the existing trip creation and storage components used in the manual registration, which reduces risk and avoids duplication.
+
+\item \textbf{Trip Deletion Features}~
+\\
+Trip Deletion Features are implemented after trip retrieval mechanism and publication mechanisms, since deletion requires managing stored trip entities and their possible contribution to community data.
+
+\item \textbf{Profile and Personal Information Management Features}~
+\\
+Profile and Personal Information Management Features are implemented last. While not technically complex, these features depend on an already established user activity history, making personal statistics and profile information more meaningful and testable.
+\end{enumerate}
+\noindent
+This sequence minimizes rework by ensuring that community shared features are built on top of already validated trip creation and publication workflows.
+\subsection{Integration Plan}
+
+This section describes how BBP features are realized through the integration of the system components introduced in Section 2.2 of this document. In particular, integration is presented in a feature-driven manner, where each feature is mapped to the set of client components and backend services that cooperate to support the corresponding functionality.
+Similarly to the previous section, features are presented according to their planned implementation order, reflecting increasing levels of system complexity and progressive integration of system components.
+
+\paragraph{User Account creation and Authentication Features}~
+\\
+The account creation and authentication feature enables users to register and access the Best Bike Paths platform.
+The process starts with user registration through the mobile application, where the User Interface Manager collects the required information, such as name, email, and password. The request is forwarded by the Network Manager to the backend through the API Gateway, which acts as the single entry point for the server.
+The API Gateway routes the registration request to the SignUp manager, component of the Account Service microservice, responsible for validating the provided information querying a local DB, called AccountDB. If the email address is not already associated with an existing account, the SignUp manager stores the user credentials and profile information in the AccountDB and triggers the sending of a verification email through the external email system. The account remains inactive until the user completes the verification step by following the confirmation link.
+After registration, users authenticate by submitting their credentials via the login interface. The login request follows the same communication path, from the mobile client to the API Gateway and then to the SignUp manager, which verifies the credentials and checks the activation status of the account. Upon successful authentication, the service generates a session token (JWT), which is returned to the client and used to protect functionalities of the platform.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{./Images/Integration/UserAccountcreationandAuthenticationFeatures.png}
+    \caption{Components Involved in the Implementation of the User Account creation and Authentication Feature}
+\end{figure}
+\paragraph{Manual Trip Registration Features}~
+\\
+The manual trip registration feature allows an authenticated user to register a trip by explicitly tracing the traveled path on the map and providing information of the trip through the application interface.
+The process starts when the user accesses the “Register a trip” section of the application. The User Interface Manager initializes the interaction with the Map Visualization Manager to display the map centered on the user’s current position. The user defines the start and end points of the trip and manually traces the route by interacting with the map. During this phase, the Map Visualization Manager continuously aligns the traced route to the underlying road network and provides visual feedback to the user, allowing corrections in case of misalignment.
+Once the path is correctly traced and confirmed, the user inserts the required trip details, such as date and duration, and confirms the registration. At this point, the Network Manager sends the collected trip data to the backend through the API Gateway, which routes the request to the Trip Manager, component of the Trip Service microservice. This component creates a new trip instance and, if available, retrieves additional contextual information from the external weather service to enrich the trip data. The finalized trip information is then persisted in the TripDB, and a confirmation response is returned to the client.
+After the trip has been successfully created, the application prompts the user to provide feedback related to the trip, such as ratings, presence of potholes, traffic ecc... The feedback is submitted through the client and forwarded again by the Network Manager to the backend via the API Gateway. The Trip Manager updates the previously stored trip with the provided feedback, ensuring that all trip information is consistently stored.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{./Images/Integration/ManualMode.png}
+    \caption{Components Involved in the Implementation of the Manual Trip Registration Feature}
+\end{figure}
+\paragraph{Trip Management and Visualization Features}~
+\\
+The trip management and visualization feature allows an authenticated user to access and inspect the trips previously registered in the system through the “My Trips” section of the application.
+The process starts when the user opens the “My Trips” section. The User Interface Manager triggers the request to retrieve the user’s trip history, which is forwarded by the Network Manager to the backend through the API Gateway. The request is routed to the Trip Service microservice, where the MyTrip Manager retrieves the list of trips associated with the authenticated user from the TripDB. The retrieved trips are ordered chronologically and returned to the client.
+If no trips are available, the client is notified and an appropriate message is displayed to the user. Otherwise, the User Interface Manager displays the list of registered trips. When the user selects a specific trip from the list, the client requests the detailed information for that trip.
+The request for trip details is again routed through the API Gateway to the Trip Service microservice, where the MyTrip Manager retrieves the complete trip record from the TripDB, including route data, trip statistics, weather information, and the current visibility status of the trip. The detailed trip data is returned to the client, where it is presented to the user.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{./Images/Integration/TripManagementandVisualizationFeatures.png}
+    \caption{Components Involved in the Implementation of the Trip Management and Visualization Feature}
+\end{figure}
+\paragraph{Path Publication and Privacy Management Features}~
+\\
+The path publication and privacy management feature allows an authenticated user to control the visibility of the paths associated with their trips, deciding whether a path should be shared with the community or kept private.
+The publication process can be triggered immediately after the creation of a trip or at a later time from the “My Trips” section. When the user chooses to publish a trip path, the User Interface Manager collects the confirmation and forwards the request through the Network Manager to the backend via the API Gateway. The request is routed to the Trip Service microservice, where the Publication Manager updates the visibility status of the trip and initiates the publication workflow.
+To publish the path, the Trip Service sends the path data and related statistics to the Path Management Service microservice. Here, the Anonymization Module removes all personal and identifying information from the trip data, ensuring user privacy. The anonymized path is then processed by the Publication Manager, contained in the Path Management Service microservice, which performs a geometric matching operation against the existing paths stored in the Geospatial DB.
+If a matching path already exists, the service merges the new contribution with the existing path by updating its statistics using a weighted aggregation strategy. If no match is found, a new path entry is created in the geospatial storage. In both cases, an event is emitted on the event bus to notify the Search Service Microservice that public path data has been created or updated.
+The privacy management functionality allows users to revert a previously published path to a private state. When the user requests path privatization from the “My Trips” section, the client sends the request through the API Gateway to the Trip Service microservice, where the Publication Manager component updates the trip status accordingly. The Path Management Service microservice is then invoked, where the Publication Manager removes the trip’s contribution from the corresponding public path. If the removed contribution was the last one associated with that path, the path is deleted from the public dataset; otherwise, the path statistics are recalculated to reflect the updated set of contributions, and a corresponding update event is emitted.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{./Images/Integration/PathPublicationandPrivacyManagementFeatures.png}
+    \caption{Components Involved in the Implementation of the Path Publication and Privacy Management Feature}
+\end{figure}
+\paragraph{Search and Visualization of Paths Features}~
+\\
+The search and visualization of paths feature allows users, both registered and unregistered, to explore publicly available bike paths and inspect their characteristics in detail.
+The process starts when the user accesses the search functionality from the application home screen. Through the User Interface Manager, the user specifies the starting and destination points either by manually entering addresses or by interacting directly with the map. The Map Visualization Manager supports this interaction by placing markers on the map and translating user input into geographic coordinates.
+Once the search is initiated, the Network Manager sends the search request to the backend through the API Gateway, which forwards it to the Search Service microservice. The Search Manager processes the request by querying the Geospatial DB to retrieve all public paths that fall within a predefined radius from the specified origin and destination points. If no matching paths are found, an empty result is returned and the client notifies the user accordingly.
+When matching paths are available, the Search Manager returns a list of path results to the client. The User Interface Manager displays the retrieved paths, while the Map Visualization Manager renders their geometries on the map, allowing users to visually compare alternative routes. The system highlights recommended paths based on aggregated metrics derived from community contributions.
+The feature also supports result refinement through filtering and ranking criteria. When the user applies filters, such as traffic level or road quality, the updated criteria are sent to the backend, where the Search Manager recalculates the ranking and filtering of paths and returns an updated result set. The client then refreshes the displayed list and map visualization accordingly.
+Users can select a specific path from the search results to view detailed information. In this case, the client requests the full path details through the API Gateway, and the Search Manager retrieves comprehensive path data from the Geospatial DB, including geometry, aggregated scores, and anonymous community feedback. The Map Visualization Manager renders the selected path, while the User Interface Manager presents the associated metrics and reviews.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{./Images/Integration/SearchandVisualizationofPathsFeatures.png}
+    \caption{Components Involved in the Implementation of the Search and Visualization of Paths Feature}
+\end{figure}
+\paragraph{Automatic Trip Registration Features}~
+\\
+The automatic trip registration feature allows an authenticated user to record a trip automatically by leveraging the sensors available on the mobile device, without requiring manual path tracing during the ride.
+The process starts when the user enables the automatic mode from the “Register a trip” section. The User Interface Manager requests the necessary permissions through the Sensor Manager. Once permissions are granted and the detected speed is compatible with bike usage, the Trip Tracking Manager starts the automatic recording session.
+During the active trip, the Sensor Manager continuously acquires raw data from the GPS, accelerometer, and gyroscope. These data are processed locally on the client to update the current path, detect relevant events such as traffic conditions and road anomalies, and compute preliminary metrics. The Map Visualization Manager dynamically updates the map to reflect the ongoing trip, providing real-time feedback to the user. The user can pause and resume the recording at any time, with the Trip Tracking Manager managing the trip session state accordingly.
+When the user stops the trip, the Trip Tracking Manager finalizes the locally recorded data and computes summary information, such as distance and average speed. The Network Manager then sends the precompiled trip data to the backend through the API Gateway. The request is routed to the Trip Service microservice, where the Trip Manager processes the received data, optionally enriches it with contextual information retrieved from an external weather service, and stores the trip in the TripDB.
+After the trip data has been stored, a summary of the recorded trip is returned to the client and displayed to the user. The user is then presented with a pre-filled form that allows reviewing and modifying the collected information before confirming the trip. Upon confirmation, the updated trip data are sent again to the backend, where the Trip Manager finalizes the trip storage and marks the trip as saved.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{./Images/Integration/AutomaticTripRegistrationFeatures.png}
+    \caption{Components Involved in the Implementation of the Automatic Trip Registration Feature}
+\end{figure}
+\paragraph{Trip Deletion Features}~
+\\
+The trip deletion feature allows an authenticated user to permanently remove a previously registered trip from the system through the “My Trips” section of the application.
+The process starts when the user selects the delete option for a specific trip. The User Interface Manager prompts the user with a confirmation dialog to prevent accidental deletions. Once the user confirms the operation, the Network Manager sends the deletion request to the backend through the API Gateway.
+The request is routed to the Trip Service microservice, where the MyTrip Manager retrieves the trip data from the TripDB and determines the current visibility status of the trip. If the trip is private, the system directly proceeds with its removal from the user’s stored trips. If the trip is public, the Publication Manager of the Path Management Service microservice updates the aggregated path statistics stored in the Geospatial DB. If the removed trip was the last contribution for that path, the path entry is deleted; otherwise, the path statistics are recalculated to reflect the remaining contributions. Appropriate update or deletion events are emitted on the event bus to notify the Search Service Microservice of the change.
+After the deletion process is completed, the Trip Service microservice removes the trip from the TripDB and returns a confirmation response to the client. The User Interface Manager then updates the “My Trips” list and notifies the user that the trip has been successfully deleted.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{./Images/Integration/TripDeletionFeatres.png}
+    \caption{Components Involved in the Implementation of the Trip Deletion Feature}
+\end{figure}
+\paragraph{Profile and Personal Information Management Features}~
+\\
+This feature allows registered users to view, update, and analyze their personal information and cycling statistics through the My Account section of the application.
+The interaction starts in the Presentation Tier, where the user accesses the My Account area through the UI Manager.
+When the user requests to view personal information, the API Gateway routes the request to the Profile Manager of the Account Service Microservice. This component retrieves the user’s profile data from the Account DB and returns a structured profile representation to the client.
+For profile updates, the user modifies personal information locally using an editable form managed by the UI Manager. Then the updated information is sent through the Network Manager to the API Gateway, which forwards the request to the Profile Manager. The Profile Manager updates the corresponding records in the Account DB. Upon successful completion, a confirmation response is returned to the client and visual feedback is provided to the user.
+The visualization of personal statistics follows a similar interaction flow. When the user requests statistical information, the Profile Manager retrieves raw activity data from the Account DB and computes aggregated metrics such as total trips, distance traveled, average speed, and personal records. These statistics are returned to the client and displayed by the UI Manager in a readable format.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{./Images/Integration/ProfileandPersonalInformationManagementFeatures.png}
+    \caption{Components Involved in the Implementation of the Profile and Personal Information Management Feature}
+\end{figure}
+\subsection{Test Plan}
+
+Testing activities for the Best Bike Paths platform are conducted following a progressive, multi-level approach aimed at validating the system at increasing levels of abstraction. The adopted strategy combines unit testing, integration testing, and system testing to ensure that both individual components and complete functionalities behave as expected.
+\noindent
+At the component level, unit testing is applied to client-side components and backend services in isolation, verifying the correctness of internal logic, state management, and error handling.
+
+\noindent Once core components are validated, integration testing is performed following the same feature-driven and thread-based organization adopted during implementation and integration. At this level, components involved in the realization of a specific feature are tested together, validating end-to-end execution flows such as trip deletion, path publication and privatization and search. Integration tests also covered negative scenarios, such as invalid inputs and unavailable services, to verify system robustness.
+\noindent
+System testing is then carried out on the fully integrated BBP platform to validate complete user scenarios and verify compliance with the functional requirements defined in the RASD. In addition to functional behavior, non-functional testing is performed to evaluate the system’s performance, scalability, and reliability under different operational conditions.
+\noindent
+In particular, performance testing is used to measure response times and resource utilization during typical usage scenarios, such as path search and trip visualization. Load testing is conducted by progressively increasing the number of concurrent users and active trips to verify that the platform can sustain the expected workload without significant performance degradation. Stress testing is employed to simulate extreme conditions, such as sudden peaks in user activity or partial service failures, in order to evaluate the system’s ability to maintain availability and recover gracefully.
