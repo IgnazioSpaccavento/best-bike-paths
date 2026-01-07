@@ -2,7 +2,7 @@
 
 ## Project Description
 
-This repository contains the **Requirement Analysis and Specification Document (RASD)** for the **Best Bike Paths (BBP)** project, developed by Ignazio Spaccavento, Nicola Attanasio, and Christian Miele.
+This repository contains the **Requirement Analysis and Specification Document (RASD)** and the **Design Document (DD)** for the **Best Bike Paths (BBP)** project, developed by Ignazio Spaccavento, Nicola Attanasio, and Christian Miele.
 
 This project was developed for the **Software Engineering 2** course of the academic year **2025/2026** at **Politecnico di Milano**.
 
@@ -32,4 +32,5 @@ The RASD document includes:
 The drafting and organization of this document, including the integration of individual contributions from all group members, were managed through **Google Docs**. This allowed for real-time collaboration and version control during the writing process.
 
 The complete development history and individual contributions can be accessed at the following link:  
-https://docs.google.com/document/d/13sdEUwCi1BoXoaBNWdQBN2fgBMddzHrRFDJdVe1y1N4/edit?usp=sharing
+- RASD: https://docs.google.com/document/d/13sdEUwCi1BoXoaBNWdQBN2fgBMddzHrRFDJdVe1y1N4/edit?usp=sharing
+- DD: https://docs.google.com/document/d/1MadEI_Qc4oZuFmDtiguT0vfQ0p4PnZ1eneJN9moDsAo/edit?usp=sharing
