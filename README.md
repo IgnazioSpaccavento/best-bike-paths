@@ -1,4 +1,4 @@
-# Best Bike Paths (BBP) - RASD Document
+# Best Bike Paths (BBP) - RASD && DD
 
 ## Project Description
 
@@ -34,3 +34,18 @@ The drafting and organization of this document, including the integration of ind
 The complete development history and individual contributions can be accessed at the following link:  
 - RASD: https://docs.google.com/document/d/13sdEUwCi1BoXoaBNWdQBN2fgBMddzHrRFDJdVe1y1N4/edit?usp=sharing
 - DD: https://docs.google.com/document/d/1MadEI_Qc4oZuFmDtiguT0vfQ0p4PnZ1eneJN9moDsAo/edit?usp=sharing
+
+## Use of AI in the Development Process
+Regarding the design of the user interface, we utilized Artificial Intelligence exclusively as a supporting
+tool for the development of the frontend.
+Specifically, we employed Lovable [2] to streamline the UI generation process. The workflow was
+structured as follows:
+• Initial Input: We provided the software with our core scenarios, functional requirements, and a
+general vision of the desired visual style.
+• Iterative Refinement: Following the preliminary generations, we refined the interface through
+specific prompts to adjust technical details and polish the design.
+• Consistency: This process was crucial to ensure that the final result remained perfectly consistent
+with the specifications defined in our RASD (Requirements Analysis and Specification Docu-
+ment).
+In this context, AI acted as a collaborative tool, helping us translate functional requirements into a
+cohesive and accurate graphical representation while maintaining full control over the design logic.
