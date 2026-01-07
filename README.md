@@ -48,7 +48,7 @@ general vision of the desired visual style.
 specific prompts to adjust technical details and polish the design.
 
 • Consistency: This process was crucial to ensure that the final result remained perfectly consistent
-with the specifications defined in our RASD (Requirements Analysis and Specification Docu-
-ment).
+with the specifications defined in our RASD && DD.
+
 In this context, AI acted as a collaborative tool, helping us translate functional requirements into a
 cohesive and accurate graphical representation while maintaining full control over the design logic.
